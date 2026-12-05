@@ -198,7 +198,8 @@ export default {
     const h = cors(req, env);
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: h });
     try {
-      if (!env.DB) return json({ error: 'no_db' }, 500, h);
+      if (!env.DB) { const k = Object.keys(env).find(x => env[x] && typeof env[x].prepare === 'function' && typeof env[x].batch === 'function'); if (k) env = Object.assign({}, env, { DB: env[k] }); }
+      if (!env.DB) return json({ error: 'no_db', bindings: Object.keys(env).filter(x => !/KEY/.test(x)) }, 500, h);
       await init(env);
       const api = ['/ask', '/ann', '/me'].includes(url.pathname);
       if (api && req.method === 'POST' && h['Access-Control-Allow-Origin'] === 'null') return json({ error: 'origin' }, 403, h);
