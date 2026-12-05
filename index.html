@@ -169,6 +169,7 @@ a{color:#0F6B4F}a:hover{color:#0B5A41}
 <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#0B5A41" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5z"></path><path d="M6 11v5c3 2 9 2 12 0v-5"></path></svg>
 <span style="flex: 1; min-width: 0"><span style="display: block; font-weight: 600; font-size: 15px">{{ t.formTitle }}</span><span style="display: block; font-size: 12px; color: #3B4A42; margin-top: 2px">{{ t.formSub }}</span></span>
 </button>
+<div style="display: flex; gap: 10px; flex-wrap: wrap"><button onClick="{{ goLib }}" style="flex: 1 1 150px; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; text-align: left; min-height: 96px; padding: 14px; border: 1px solid #F2B705; border-radius: 12px; background: #FFF9E8; color: #16201B; font-family: inherit"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#6B4800" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 19V5a2 2 0 012-2h5v18H6a2 2 0 01-2-2zM11 3h7a2 2 0 012 2v14a2 2 0 01-2 2h-7"></path><path d="M15 7h2M15 11h2"></path></svg><span style="font-weight: 600; font-size: 15px">{{ t.libTitle }}</span><span style="font-size: 12px; color: #3B4A42">{{ t.libSub }}</span></button><button onClick="{{ goOrient }}" style="flex: 1 1 150px; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; text-align: left; min-height: 96px; padding: 14px; border: 1px solid #0F6B4F; border-radius: 12px; background: #FFFFFF; color: #16201B; font-family: inherit"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#0B5A41" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M15.5 8.5l-2 5-5 2 2-5z"></path></svg><span style="font-weight: 600; font-size: 15px">{{ t.orTitle }}</span><span style="font-size: 12px; color: #3B4A42">{{ t.orSub }}</span></button></div>
 <section style="background: #FFFFFF; border: 1px solid #DDE3DE; border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 10px">
 <h2 style="margin: 0; font-size: 15px">{{ t.linksTitle }}</h2>
 <button onClick="{{ ddLinks.toggle }}" aria-expanded="{{ ddLinks.open }}" style="{{ ddLinks.style }}"><span style="flex: 1; min-width: 0; text-align: left">{{ ddLinks.label }}</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button>
@@ -519,6 +520,56 @@ a{color:#0F6B4F}a:hover{color:#0B5A41}
 <div style="display: flex; gap: 8px"><input aria-label="{{ t.askPlaceholder }}" placeholder="{{ t.askPlaceholder }}" value="{{ aiQ }}" onChange="{{ editAiQ }}" style="flex: 1; min-width: 0; height: 44px; box-sizing: border-box; border: 1px solid rgba(255,255,255,0.4); border-radius: 10px; padding: 0 10px; font-size: 14px; font-family: inherit; background: #FFFFFF; color: #16201B"><button onClick="{{ askAi }}" disabled="{{ askOff }}" style="{{ askStyle }}">{{ t.askBtn }}</button></div>
 <div style="font-size: 11px; color: #CFE3D9">{{ askNote }}
 </section>
+</div>
+</sc-if>
+
+<sc-if value="{{ isLib }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 14px">
+<button onClick="{{ goHome }}" style="align-self: flex-start; min-height: 44px; padding: 0; border: none; background: none; color: #0F6B4F; font-size: 14px; font-weight: 600">← {{ t.back }}</button>
+<div><h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 24px">{{ t.libTitle }}</h1><p style="margin: 6px 0 0; font-size: 14px; color: #4A5A51">{{ t.libIntro }}</p></div>
+<div style="display: flex; flex-direction: column; gap: 8px"><button onClick="{{ ddLibDisc.toggle }}" aria-expanded="{{ ddLibDisc.open }}" style="{{ ddLibDisc.style }}"><span style="flex: 1; min-width: 0; text-align: left">{{ ddLibDisc.label }}</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button>
+<sc-if value="{{ ddLibDisc.open }}" hint-placeholder-val="{{ false }}"><div style="display: flex; flex-direction: column; border: 1px solid #C9D2CC; border-radius: 12px; overflow: hidden; background: #FFFFFF"><sc-for list="{{ ddLibDisc.opts }}" as="o" hint-placeholder-count="3"><button onClick="{{ o.pick }}" style="{{ o.style }}">{{ o.label }}</button></sc-for></div></sc-if></div>
+<div style="display: flex; flex-direction: column; gap: 8px"><button onClick="{{ ddLibType.toggle }}" aria-expanded="{{ ddLibType.open }}" style="{{ ddLibType.style }}"><span style="flex: 1; min-width: 0; text-align: left">{{ ddLibType.label }}</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button>
+<sc-if value="{{ ddLibType.open }}" hint-placeholder-val="{{ false }}"><div style="display: flex; flex-direction: column; border: 1px solid #C9D2CC; border-radius: 12px; overflow: hidden; background: #FFFFFF"><sc-for list="{{ ddLibType.opts }}" as="o" hint-placeholder-count="3"><button onClick="{{ o.pick }}" style="{{ o.style }}">{{ o.label }}</button></sc-for></div></sc-if></div>
+<sc-for list="{{ books }}" as="bk" hint-placeholder-count="3"><article style="background: #FFFFFF; border: 1px solid #DDE3DE; border-radius: 14px; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px">
+<div style="display: flex; gap: 6px; flex-wrap: wrap"><span style="{{ bk.badgeStyle }}">{{ bk.badge }}</span><span style="font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 8px; background: #EEF1EF; color: #3B4A42">{{ bk.langLabel }}</span></div>
+<div style="font-weight: 700; font-size: 15px; line-height: 1.3">{{ bk.bt }}</div>
+<div style="font-size: 12px; color: #4A5A51">{{ bk.bau }}</div>
+<div style="font-size: 13px; color: #3B4A42; line-height: 1.45">{{ bk.desc }}</div>
+<sc-if value="{{ bk.hasUrl }}" hint-placeholder-val="{{ true }}"><a href="{{ bk.url }}" target="_blank" rel="noopener" style="align-self: flex-start; display: inline-flex; align-items: center; min-height: 40px; padding: 0 14px; border-radius: 10px; background: #0F6B4F; color: #FFFFFF; font-size: 13px; font-weight: 600; text-decoration: none">{{ t.libRead }} ↗</a></sc-if>
+</article></sc-for>
+<sc-if value="{{ booksEmpty }}" hint-placeholder-val="{{ false }}"><div style="font-size: 14px; color: #4A5A51">{{ t.libEmpty }}</div></sc-if>
+<div style="font-size: 12px; color: #4A5A51; line-height: 1.45; background: #F6F7F4; border-radius: 10px; padding: 10px 12px">{{ t.libNote }}</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ isOrient }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 14px">
+<button onClick="{{ goHome }}" style="align-self: flex-start; min-height: 44px; padding: 0; border: none; background: none; color: #0F6B4F; font-size: 14px; font-weight: 600">← {{ t.back }}</button>
+<div><h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 24px">{{ t.orTitle }}</h1><p style="margin: 6px 0 0; font-size: 14px; color: #4A5A51">{{ t.orIntro }}</p></div>
+<div style="display: flex; flex-direction: column; gap: 8px"><button onClick="{{ ddOrient.toggle }}" aria-expanded="{{ ddOrient.open }}" style="{{ ddOrient.style }}"><span style="flex: 1; min-width: 0; text-align: left">{{ ddOrient.label }}</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button>
+<sc-if value="{{ ddOrient.open }}" hint-placeholder-val="{{ false }}"><div style="display: flex; flex-direction: column; border: 1px solid #C9D2CC; border-radius: 12px; overflow: hidden; background: #FFFFFF"><sc-for list="{{ ddOrient.opts }}" as="o" hint-placeholder-count="3"><button onClick="{{ o.pick }}" style="{{ o.style }}">{{ o.label }}</button></sc-for></div></sc-if></div>
+<sc-if value="{{ orIsJobs }}" hint-placeholder-val="{{ true }}">
+<section style="background: #FFFFFF; border: 1px solid #DDE3DE; border-radius: 14px; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px">
+<div style="font-size: 12px; color: #4A5A51">{{ orProfLabel }}</div>
+<div style="font-weight: 700; font-size: 15px">{{ t.jobsCm }}</div>
+<sc-for list="{{ orJobsCm }}" as="j" hint-placeholder-count="3"><div style="font-size: 14px; line-height: 1.45">• {{ j }}</div></sc-for>
+<div style="font-weight: 700; font-size: 15px; margin-top: 6px">{{ t.jobsWorld }}</div>
+<sc-for list="{{ orJobsWorld }}" as="j" hint-placeholder-count="3"><div style="font-size: 14px; line-height: 1.45">• {{ j }}</div></sc-for>
+<button onClick="{{ goForm }}" style="align-self: flex-start; min-height: 44px; padding: 0 14px; border: 1px solid #0F6B4F; border-radius: 10px; background: #FFFFFF; color: #0F6B4F; font-size: 13px; font-weight: 600">{{ t.formTitle }} →</button>
+</section>
+</sc-if>
+<sc-for list="{{ orItems }}" as="oi" hint-placeholder-count="3"><section style="background: #FFFFFF; border: 1px solid #DDE3DE; border-radius: 14px; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px">
+<div style="font-weight: 700; font-size: 15px">{{ oi.title }}</div>
+<div style="font-size: 14px; color: #3B4A42; line-height: 1.5">{{ oi.text }}</div>
+<sc-if value="{{ oi.hasUrl }}" hint-placeholder-val="{{ true }}"><a href="{{ oi.url }}" target="_blank" rel="noopener" style="align-self: flex-start; font-size: 13px; font-weight: 600; color: #0F6B4F">{{ oi.site }} ↗</a></sc-if>
+</section></sc-for>
+<section style="background: #0B3D2E; color: #FFFFFF; border-radius: 14px; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px">
+<div style="font-weight: 700; font-size: 15px">{{ t.orAskTitle }}</div>
+<div style="font-size: 13px; color: #CFE3D9; line-height: 1.45">{{ t.orAskText }}</div>
+<button onClick="{{ orAsk }}" style="align-self: flex-start; min-height: 44px; padding: 0 16px; border: none; border-radius: 10px; background: #F2B705; color: #0B3D2E; font-size: 14px; font-weight: 700">{{ t.orAskBtn }}</button>
+</section>
+<div style="font-size: 12px; color: #4A5A51; line-height: 1.45">{{ t.orNote }}</div>
 </div>
 </sc-if>
 
