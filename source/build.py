@@ -1,0 +1,113 @@
+import os, re, shutil, json
+SRC='/home/user/proto/project/Main.dc.html'
+OUT='/home/user/campus-app'
+shutil.rmtree(OUT, ignore_errors=True); os.makedirs(OUT+'/img')
+s=open(SRC,encoding='utf-8').read()
+BLOBS={'71d9418b8cd47d667372e8f07fb08835':'m1','84ffb787899ebce936e760f291016c2a':'m2','a2f584b12c554698ace2742a45a80092':'m3','b2c07a143d8be2bddb86a66160bedc3e':'m4','2def7b3cec7e4fcd8c773d0c975dfa45':'m4b','91735247dc7c798de9c8f42b2f07b3fc':'m5','793112d251b610ae634b4a2709c34cd9':'m7','4ea874c892b9040bdc69aa3a0c86e251':'m8','0fb4a4fe9120e9be88f7de655318e5ce':'m9','ab8a773ab056813af52b7521f3338dc0':'m10','abc1636d765d449c50ef8bc275e57d99':'euler','48398073ec14d537d3958038216e66ba':'fc1','73a94c76a679c80222466fdc141c5109':'fc2','0c3b338a64adeadcabc15f3b34077040':'fc3','4bc4d63fa3582719bdce158c1b7f9426':'hint'}
+for bid,name in BLOBS.items():
+    src='/home/user/proto/latex/%s.svg'%name
+    if not os.path.exists(src): src='/home/user/proto/latex2/%s.svg'%name
+    shutil.copy(src, OUT+'/img/%s.svg'%name)
+    import base64
+    s=s.replace('/_blob/'+bid, 'data:image/svg+xml;base64,'+base64.b64encode(open(src,'rb').read()).decode())
+assert '/_blob/' not in s
+xa=s.index('<x-dc>')+6; xb=s.index('</x-dc>')
+inner=s[xa:xb]
+ha=inner.index('<helmet>'); hb=inner.index('</helmet>')+9
+helmet=inner[ha+8:hb-9]; body=inner[:ha]+inner[hb:]
+body=body.replace('width: 390px; height: 844px;','width: 100%; max-width: 520px; margin: 0 auto; height: 100vh; height: 100dvh;',1)
+body=body.replace('<header class="no-print"','<header class="no-print app-header"',1).replace('<nav class="no-print"','<nav class="no-print app-nav"',1)
+body=body.replace('dans ce prototype','dans cette version test').replace('in this prototype','in this test version')
+# test banner on home
+anchor='<sc-if value="{{ isHome }}" hint-placeholder-val="{{ true }}">\n<div style="display: flex; flex-direction: column; gap: 16px">\n'
+assert anchor in body
+body=body.replace(anchor, anchor+'<div style="background: #FFF4D6; color: #6B4800; border-radius: 10px; padding: 8px 12px; font-size: 12px; line-height: 1.4">{{ t.testBanner }}</div>\n',1)
+sa=s.index('data-dc-script'); sa=s.index('>',sa)+1; sb=s.index('</script>',sa)
+logic=s[sa:sb]
+shutil.copy('/tmp/mj/node_modules/preact/dist/preact.min.umd.js', OUT+'/preact.min.js')
+runtime=r"""(function(){
+var P=window.preact, h=P.h;
+var HOLE=/\{\{\s*([^}]+?)\s*\}\}/g;
+function look(path,scope){path=path.trim();if(path==='true')return true;if(path==='false')return false;if(/^-?\d+(\.\d+)?$/.test(path))return Number(path);if(/^'.*'$/.test(path))return path.slice(1,-1);var v=scope,ks=path.split('.');for(var i=0;i<ks.length;i++){if(v==null)return undefined;v=v[ks[i]];}return v;}
+function whole(str){var m=str&&str.match(/^\s*\{\{\s*([^}]+?)\s*\}\}\s*$/);return m?m[1]:null;}
+function interp(str,scope){return str.replace(HOLE,function(_,p){var v=look(p,scope);return v==null?'':String(v);});}
+var MAP={onclick:'onClick',onchange:'onInput',oninput:'onInput',viewbox:'viewBox'};
+function nodes(list,scope){var out=[];for(var i=0;i<list.length;i++){var r=node(list[i],scope,i);if(Array.isArray(r))out.push.apply(out,r);else if(r!=null)out.push(r);}return out;}
+function node(n,scope,key){
+ if(n.nodeType===3){var t=n.nodeValue;return t.indexOf('{{')<0?t:interp(t,scope);}
+ if(n.nodeType!==1)return null;
+ var tag=n.localName;
+ if(tag==='sc-if'){return look(whole(n.getAttribute('value')),scope)?nodes(n.childNodes,scope):null;}
+ if(tag==='sc-for'){var list=look(whole(n.getAttribute('list')),scope)||[],as=n.getAttribute('as'),out=[];list.forEach(function(item,idx){var s2=Object.create(scope);s2[as]=item;s2.$index=idx;out.push(h(P.Fragment,{key:idx},nodes(n.childNodes,s2)));});return out;}
+ var props={key:key};
+ for(var i=0;i<n.attributes.length;i++){var a=n.attributes[i],name=a.name;if(name.indexOf('hint-')===0)continue;name=MAP[name]||name;var w=whole(a.value);var val=w!==null?look(w,scope):(a.value.indexOf('{{')>=0?interp(a.value,scope):a.value);if(name==='disabled'&&!val)continue;props[name]=val;}
+ var kids=n.localName==='template'?[]:nodes(n.childNodes,scope);
+ return h(tag,props,kids);
+}
+var TPL=null;
+window.DCLogic=class extends P.Component{render(){if(!TPL)TPL=document.getElementById('tpl').content;return h(P.Fragment,null,nodes(TPL.childNodes,this.renderVals()));}};
+})();
+"""
+open(OUT+'/runtime.js','w',encoding='utf-8').write(runtime)
+open(OUT+'/app.js','w',encoding='utf-8').write(logic)
+boot=r"""(function(){
+var KEY='campus-test-v1', KEEP=['lang','pid','level','tasks','dl','marks','ann','fcReview','aiLeft','aiDone','autoDone','mi','grp','sgrp','parc'];
+var dm=Component.prototype.componentDidMount, du=Component.prototype.componentDidUpdate;
+Component.prototype.componentDidMount=function(){
+ try{var sv=JSON.parse(localStorage.getItem(KEY)||'null');if(sv){var st={};KEEP.forEach(function(k){if(sv[k]!==undefined)st[k]=sv[k];});if(sv.day!==new Date().toDateString()){st.aiLeft=5;st.aiDone=false;}if(sv.started)st.screen='home';this.setState(st);}}catch(e){}
+ if(dm)dm.call(this);
+};
+Component.prototype.componentDidUpdate=function(){
+ try{var o={day:new Date().toDateString(),started:(this.state.screen!=='onboarding'&&this.state.screen!=='intro')||!!(JSON.parse(localStorage.getItem(KEY)||'{}').started)};KEEP.forEach(function(k){o[k]=this.state[k];},this);localStorage.setItem(KEY,JSON.stringify(o));}catch(e){}
+ if(du)du.apply(this,arguments);
+};
+preact.render(preact.h(Component,{}),document.getElementById('app'));
+if('serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js').catch(function(){});}
+})();
+"""
+open(OUT+'/boot.js','w',encoding='utf-8').write(boot)
+helmet_clean=helmet.replace('<style>','<style>\nhtml,body{background:#E9EEEA}\n@media (min-width: 900px){.app-root{max-width:none !important;display:grid !important;grid-template-columns:232px minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}.app-header{grid-column:1 / 3;padding:16px 32px !important}.app-nav{grid-column:1;grid-row:2;display:flex !important;flex-direction:column;gap:4px;padding:16px 12px;border-top:none !important;border-right:1px solid #DDE3DE;align-self:stretch}.app-nav button{text-align:left;padding:0 16px !important;min-height:48px !important;font-size:15px !important;border-radius:10px;box-shadow:none !important}.app-main{grid-column:2;grid-row:2;padding:32px 48px !important}.app-root:not(:has(.app-nav)) .app-main{grid-column:1 / 3}.app-main > *{max-width:960px;margin-left:auto;margin-right:auto}}\n')
+index=f"""<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Campus (version test)</title>
+<meta name="description" content="Cours, TD et anciens sujets corrigés pour les étudiants camerounais. Version test.">
+<meta name="theme-color" content="#0F6B4F">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icon-192.png">
+<link rel="apple-touch-icon" href="./icon-192.png">
+{helmet_clean}
+</head>
+<body>
+<div id="app"></div>
+<template id="tpl">{body}</template>
+<script src="./preact.min.js"></script>
+<script src="./runtime.js"></script>
+<script src="./app.js"></script>
+<script src="./boot.js"></script>
+</body>
+</html>
+"""
+open(OUT+'/index.html','w',encoding='utf-8').write(index)
+files=['./','./index.html','./preact.min.js','./runtime.js','./app.js','./boot.js','./manifest.webmanifest','./icon-192.png','./icon-512.png']+['./img/%s.svg'%n for n in BLOBS.values()]
+import hashlib
+_h=hashlib.sha1(b''.join(open(OUT+'/'+f,'rb').read() for f in ['index.html','app.js','runtime.js','boot.js'] if os.path.exists(OUT+'/'+f))).hexdigest()[:10]
+sw="""const C='campus-'+%s;const F=%s;
+self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(F)).then(()=>self.skipWaiting()));});
+self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));});
+self.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request).then(res=>{if(res.ok&&(e.request.url.startsWith(self.location.origin)||e.request.url.includes('fonts.g'))){const cp=res.clone();caches.open(C).then(c=>c.put(e.request,cp));}return res;}).catch(()=>caches.match('./index.html'))));});
+"""%(json.dumps(_h),json.dumps(files))
+open(OUT+'/sw.js','w').write(sw)
+man={"name":"Campus (version test)","short_name":"Campus","start_url":"./","scope":"./","display":"standalone","background_color":"#F6F7F4","theme_color":"#0F6B4F","lang":"fr","icons":[{"src":"./icon-192.png","sizes":"192x192","type":"image/png"},{"src":"./icon-512.png","sizes":"512x512","type":"image/png","purpose":"any maskable"}]}
+open(OUT+'/manifest.webmanifest','w').write(json.dumps(man,ensure_ascii=False))
+from PIL import Image, ImageDraw, ImageFont
+for sz in (192,512):
+    im=Image.new('RGB',(sz,sz),'#0F6B4F'); d=ImageDraw.Draw(im)
+    f=ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf', int(sz*0.55))
+    bb=d.textbbox((0,0),'C',font=f); w=bb[2]-bb[0]; hh=bb[3]-bb[1]
+    d.text(((sz-w)/2-bb[0],(sz-hh)/2-bb[1]),'C',font=f,fill='#F2B705')
+    d.ellipse((sz*0.66,sz*0.18,sz*0.80,sz*0.32),fill='#FFFFFF')
+    im.save(OUT+'/icon-%d.png'%sz)
+print('built', os.listdir(OUT))
