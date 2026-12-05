@@ -51,7 +51,7 @@ window.DCLogic=class extends P.Component{render(){if(!TPL)TPL=document.getElemen
 open(OUT+'/runtime.js','w',encoding='utf-8').write(runtime)
 open(OUT+'/app.js','w',encoding='utf-8').write(logic)
 boot=r"""(function(){
-var KEY='campus-test-v1', KEEP=['lang','pid','level','tasks','dl','marks','ann','fcReview','aiLeft','aiDone','autoDone','mi','grp','sgrp','parc'];
+var KEY='campus-test-v1', KEEP=['lang','pid','level','tasks','dl','marks','ann','fcReview','aiLeft','aiDone','autoDone','mi','grp','sgrp','parc','chat'];
 var dm=Component.prototype.componentDidMount, du=Component.prototype.componentDidUpdate;
 Component.prototype.componentDidMount=function(){
  try{var sv=JSON.parse(localStorage.getItem(KEY)||'null');if(sv){var st={};KEEP.forEach(function(k){if(sv[k]!==undefined)st[k]=sv[k];});if(sv.day!==new Date().toDateString()){st.aiLeft=5;st.aiDone=false;}if(sv.started)st.screen='home';this.setState(st);}}catch(e){}

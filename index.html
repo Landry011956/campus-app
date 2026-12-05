@@ -493,6 +493,12 @@ a{color:#0F6B4F}a:hover{color:#0B5A41}
 <sc-if value="{{ aiCanAccept }}" hint-placeholder-val="{{ true }}">
 <button onClick="{{ aiAction }}" style="align-self: flex-start; min-height: 44px; padding: 0 16px; border: none; border-radius: 10px; background: #F2B705; color: #0B3D2E; font-size: 14px; font-weight: 700">{{ aiButton }}</button>
 </sc-if>
+<div style="display: flex; flex-direction: column; gap: 8px; border-top: 1px solid rgba(255,255,255,0.18); padding-top: 10px">
+<div style="font-size: 13px; font-weight: 600">{{ t.askTitle }}</div>
+<sc-for list="{{ chat }}" as="m" hint-placeholder-count="1"><div style="display: flex; flex-direction: column; gap: 6px"><div style="align-self: flex-end; max-width: 85%; background: #F2B705; color: #0B3D2E; border-radius: 12px 12px 2px 12px; padding: 8px 10px; font-size: 13px">{{ m.q }}</div><div style="align-self: flex-start; max-width: 90%; background: rgba(255,255,255,0.1); border-radius: 12px 12px 12px 2px; padding: 8px 10px; font-size: 13px; line-height: 1.45; white-space: pre-line">{{ m.a }}</div></div></sc-for>
+<div style="display: flex; gap: 8px"><input aria-label="{{ t.askPlaceholder }}" placeholder="{{ t.askPlaceholder }}" value="{{ aiQ }}" onChange="{{ editAiQ }}" style="flex: 1; min-width: 0; height: 44px; box-sizing: border-box; border: 1px solid rgba(255,255,255,0.4); border-radius: 10px; padding: 0 10px; font-size: 14px; font-family: inherit; background: #FFFFFF; color: #16201B"><button onClick="{{ askAi }}" disabled="{{ askOff }}" style="{{ askStyle }}">{{ t.askBtn }}</button></div>
+<div style="font-size: 11px; color: #CFE3D9">{{ t.askNote }}</div>
+</div>
 </section>
 <sc-if value="{{ showToast }}" hint-placeholder-val="{{ false }}">
 <div role="status" style="display: flex; gap: 10px; align-items: center; background: #16201B; color: #FFFFFF; border-radius: 12px; padding: 12px 14px; font-size: 13px">
