@@ -99,12 +99,16 @@ async function ask(req, env, h) {
   (Array.isArray(b.history) ? b.history.slice(-2) : []).forEach(m => {
     if (m && m.q && m.a) { contents.push({ role: 'user', parts: [{ text: String(m.q).slice(0, 600) }] }); contents.push({ role: 'model', parts: [{ text: String(m.a).slice(0, 1200) }] }); }
   });
-  contents.push({ role: 'user', parts: [{ text: q }] });
+  const img = typeof b.img === 'string' ? b.img.replace(/\s/g, '') : '';
+  const mime = ['image/jpeg', 'image/png', 'image/webp'].includes(b.mime) ? b.mime : 'image/jpeg';
+  if (img && (img.length > 2500000 || !/^[A-Za-z0-9+/=]+$/.test(img))) return json({ error: 'too_big' }, 413, h);
+  if (img) contents.length = 0;
+  contents.push({ role: 'user', parts: img ? [{ text: q }, { inline_data: { mime_type: mime, data: img } }] : [{ text: q }] });
   const sys = SYSTEM + '\n\nContexte de l\'étudiant :\n' + ctx;
   let a;
   try { a = await callGemini(env, sys, contents); }
   catch (e) {
-    if (!env.GROQ_API_KEY) return json({ error: 'ai_down', left: uMax - u, max: uMax }, 503, h);
+    if (!env.GROQ_API_KEY || img) return json({ error: 'ai_down', left: uMax - u, max: uMax }, 503, h);
     try { a = await callGroq(env, sys, contents); } catch (e2) { return json({ error: 'ai_down', left: uMax - u, max: uMax }, 503, h); }
   }
   const [nu] = await Promise.all([bump(env, 'dev:' + dev), bump(env, 'ip:' + ip), bump(env, 'all')]);

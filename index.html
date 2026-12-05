@@ -354,18 +354,22 @@ a{color:#0F6B4F}a:hover{color:#0B5A41}
 <div style="display: flex; flex-direction: column; gap: 16px">
 <button onClick="{{ goHome }}" style="align-self: flex-start; min-height: 44px; padding: 0; border: none; background: none; color: #0F6B4F; font-size: 14px; font-weight: 600">← {{ t.back }}</button>
 <h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 22px">{{ t.photoTitle }}</h1>
-<div style="position: relative; height: 220px; border-radius: 16px; background: #1D2A24; display: flex; align-items: center; justify-content: center; color: #CFE3D9; font-size: 13px; text-align: center; padding: 20px; box-sizing: border-box">
-<div style="position: absolute; inset: 20px; border: 2px dashed rgba(242,183,5,0.8); border-radius: 12px"></div>
-<span style="position: relative">{{ photoHint }}</span>
+<div style="position: relative; min-height: 220px; border-radius: 16px; background: #1D2A24; display: flex; align-items: center; justify-content: center; color: #CFE3D9; font-size: 13px; text-align: center; padding: 20px; box-sizing: border-box; overflow: hidden">
+<sc-if value="{{ photoIdle }}" hint-placeholder-val="{{ true }}"><div style="position: absolute; inset: 20px; border: 2px dashed rgba(242,183,5,0.8); border-radius: 12px"></div><span style="position: relative">{{ t.photoAim }}</span></sc-if>
+<sc-if value="{{ photoDone }}" hint-placeholder-val="{{ false }}"><img src="{{ photoImg }}" alt="" style="display: block; max-width: 100%; max-height: 360px; border-radius: 10px"></sc-if>
 </div>
-<sc-if value="{{ photoIdle }}" hint-placeholder-val="{{ true }}"><button onClick="{{ takePhoto }}" style="min-height: 44px; padding: 0 14px; border: none; border-radius: 10px; background: #0F6B4F; color: #FFFFFF; font-size: 13px; font-weight: 600; min-height: 52px; font-size: 15px">{{ t.takePhoto }}</button></sc-if>
-<sc-if value="{{ photoDone }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; gap: 10px; flex-wrap: wrap">
+<button onClick="{{ takePhoto }}" disabled="{{ photoBusy }}" style="flex: 1 1 180px; min-height: 52px; padding: 0 14px; border: none; border-radius: 10px; background: #0F6B4F; color: #FFFFFF; font-size: 15px; font-weight: 600">{{ photoBtn }}</button>
+<button onClick="{{ pickGallery }}" disabled="{{ photoBusy }}" style="flex: 1 1 140px; min-height: 52px; padding: 0 14px; border: 1px solid #0F6B4F; border-radius: 10px; background: #FFFFFF; color: #0F6B4F; font-size: 14px; font-weight: 600">{{ t.photoGallery }}</button>
+</div>
+<sc-if value="{{ photoBusy }}" hint-placeholder-val="{{ false }}"><div style="font-size: 14px; color: #3B4A42">{{ t.photoReading }}</div></sc-if>
+<sc-if value="{{ photoHasErr }}" hint-placeholder-val="{{ false }}"><div style="font-size: 14px; color: #A3361F; background: #FDEEEA; border-radius: 10px; padding: 10px 12px">{{ photoErr }}</div></sc-if>
+<sc-if value="{{ photoHasAns }}" hint-placeholder-val="{{ false }}">
 <section style="background: #FFFFFF; border: 1px solid #DDE3DE; border-radius: 14px; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px">
 <div style="font-size: 12px; color: #4A5A51">{{ t.recognized }}</div>
-<div style="font-weight: 600; font-size: 15px">{{ t.recognizedTopic }}</div>
+<div style="font-size: 14px; line-height: 1.5; white-space: pre-line"><span data-hide="{{ photoHide }}">{{ photoAns }}</span><div class="ai-tex" data-tex="{{ photoTex }}"></div></div>
 <div style="font-size: 13px; color: #3B4A42">{{ t.similarIn }}</div>
 <sc-for list="{{ similar }}" as="sm" hint-placeholder-count="2"><button onClick="{{ sm.open }}" style="text-align: left; min-height: 56px; padding: 10px 12px; border: 1px solid #DDE3DE; border-radius: 10px; background: #F6F7F4; color: #16201B"><span style="display: block; font-weight: 600; font-size: 14px">{{ sm.title }}</span><span style="display: block; font-size: 12px; color: #4A5A51; margin-top: 2px">{{ sm.sub }}</span></button></sc-for>
-<button onClick="{{ retakePhoto }}" style="min-height: 44px; padding: 0 14px; border: 1px solid #0F6B4F; border-radius: 10px; background: #FFFFFF; color: #0F6B4F; font-size: 13px; font-weight: 600">{{ t.retake }}</button>
 </section>
 </sc-if>
 </div>
