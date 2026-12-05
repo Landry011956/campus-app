@@ -7,7 +7,7 @@
 //   GROQ_API_KEY    (secret, facultatif)    GEMINI_MODEL, GROQ_MODEL (texte, facultatif)
 //   USER_DAILY (10)  IP_DAILY (150)  GLOBAL_DAILY (800)  ALLOWED_ORIGINS
 // Liaison base de données : D1 (n'importe quel nom de variable).
-// 4) comptes étudiants : téléphone + mot de passe (/auth/...)
+// 4) comptes étudiants : téléphone ou email + mot de passe (/auth/...)
 
 const CLASSES = [["y1-maths|L1", "Yaoundé I · Faculté des sciences · Mathématiques · L1"], ["y1-maths|L2", "Yaoundé I · Faculté des sciences · Mathématiques · L2"], ["y1-maths|L3", "Yaoundé I · Faculté des sciences · Mathématiques · L3"], ["y1-maths|M1", "Yaoundé I · Faculté des sciences · Mathématiques · M1"], ["y1-maths|M2", "Yaoundé I · Faculté des sciences · Mathématiques · M2"], ["y1-phys|L1", "Yaoundé I · Faculté des sciences · Physique · L1"], ["y1-phys|L2", "Yaoundé I · Faculté des sciences · Physique · L2"], ["y1-phys|L3", "Yaoundé I · Faculté des sciences · Physique · L3"], ["y1-phys|M1", "Yaoundé I · Faculté des sciences · Physique · M1"], ["y1-phys|M2", "Yaoundé I · Faculté des sciences · Physique · M2"], ["y1-info|L1", "Yaoundé I · Faculté des sciences · Informatique · L1"], ["y1-info|L2", "Yaoundé I · Faculté des sciences · Informatique · L2"], ["y1-info|L3", "Yaoundé I · Faculté des sciences · Informatique · L3"], ["y1-info|M1", "Yaoundé I · Faculté des sciences · Informatique · M1"], ["y1-info|M2", "Yaoundé I · Faculté des sciences · Informatique · M2"], ["y1-bio|L1", "Yaoundé I · Faculté des sciences · Biosciences · L1"], ["y1-bio|L2", "Yaoundé I · Faculté des sciences · Biosciences · L2"], ["y1-bio|L3", "Yaoundé I · Faculté des sciences · Biosciences · L3"], ["y1-bio|M1", "Yaoundé I · Faculté des sciences · Biosciences · M1"], ["y1-bio|M2", "Yaoundé I · Faculté des sciences · Biosciences · M2"], ["y1-chim|L1", "Yaoundé I · Faculté des sciences · Chimie · L1"], ["y1-chim|L2", "Yaoundé I · Faculté des sciences · Chimie · L2"], ["y1-chim|L3", "Yaoundé I · Faculté des sciences · Chimie · L3"], ["y1-chim|M1", "Yaoundé I · Faculté des sciences · Chimie · M1"], ["y1-chim|M2", "Yaoundé I · Faculté des sciences · Chimie · M2"], ["enspy-msp|Niveau 1", "ENSPY · Mathématiques et sciences physiques (MSP), niveaux 1 et 2 · Niveau 1"], ["enspy-msp|Niveau 2", "ENSPY · Mathématiques et sciences physiques (MSP), niveaux 1 et 2 · Niveau 2"], ["enspy-gi|Niveau 3", "ENSPY · Génie informatique (niveaux 3 à 5) · Niveau 3"], ["enspy-gi|Niveau 4", "ENSPY · Génie informatique (niveaux 3 à 5) · Niveau 4"], ["enspy-gi|Niveau 5", "ENSPY · Génie informatique (niveaux 3 à 5) · Niveau 5"], ["enspy-gc|Niveau 3", "ENSPY · Génie civil et urbain (niveaux 3 à 5) · Niveau 3"], ["enspy-gc|Niveau 4", "ENSPY · Génie civil et urbain (niveaux 3 à 5) · Niveau 4"], ["enspy-gc|Niveau 5", "ENSPY · Génie civil et urbain (niveaux 3 à 5) · Niveau 5"], ["enspy-ge|Niveau 3", "ENSPY · Génie électrique et télécommunications (niveaux 3 à 5) · Niveau 3"], ["enspy-ge|Niveau 4", "ENSPY · Génie électrique et télécommunications (niveaux 3 à 5) · Niveau 4"], ["enspy-ge|Niveau 5", "ENSPY · Génie électrique et télécommunications (niveaux 3 à 5) · Niveau 5"], ["enspy-gim|Niveau 3", "ENSPY · Génie industriel et mécanique (niveaux 3 à 5) · Niveau 3"], ["enspy-gim|Niveau 4", "ENSPY · Génie industriel et mécanique (niveaux 3 à 5) · Niveau 4"], ["enspy-gim|Niveau 5", "ENSPY · Génie industriel et mécanique (niveaux 3 à 5) · Niveau 5"], ["enspy-mai|Niveau 3", "ENSPY · Modélisation et applications industrielles (data science et IA) (niveaux 3 à 5) · Niveau 3"], ["enspy-mai|Niveau 4", "ENSPY · Modélisation et applications industrielles (data science et IA) (niveaux 3 à 5) · Niveau 4"], ["enspy-mai|Niveau 5", "ENSPY · Modélisation et applications industrielles (data science et IA) (niveaux 3 à 5) · Niveau 5"], ["enspy-met|Niveau 3", "ENSPY · Météorologie (niveaux 3 à 5) · Niveau 3"], ["enspy-met|Niveau 4", "ENSPY · Météorologie (niveaux 3 à 5) · Niveau 4"], ["enspy-met|Niveau 5", "ENSPY · Météorologie (niveaux 3 à 5) · Niveau 5"], ["ens-maths|Niveau 1", "ENS Yaoundé · Département de mathématiques · Niveau 1"], ["ens-maths|Niveau 2", "ENS Yaoundé · Département de mathématiques · Niveau 2"], ["ens-maths|Niveau 3", "ENS Yaoundé · Département de mathématiques · Niveau 3"], ["ens-maths|Niveau 4", "ENS Yaoundé · Département de mathématiques · Niveau 4"], ["ens-maths|Niveau 5", "ENS Yaoundé · Département de mathématiques · Niveau 5"], ["ens-phys|Niveau 1", "ENS Yaoundé · Département de physique · Niveau 1"], ["ens-phys|Niveau 2", "ENS Yaoundé · Département de physique · Niveau 2"], ["ens-phys|Niveau 3", "ENS Yaoundé · Département de physique · Niveau 3"], ["ens-phys|Niveau 4", "ENS Yaoundé · Département de physique · Niveau 4"], ["ens-phys|Niveau 5", "ENS Yaoundé · Département de physique · Niveau 5"], ["ens-info|Niveau 1", "ENS Yaoundé · Département d’informatique · Niveau 1"], ["ens-info|Niveau 2", "ENS Yaoundé · Département d’informatique · Niveau 2"], ["ens-info|Niveau 3", "ENS Yaoundé · Département d’informatique · Niveau 3"], ["ens-info|Niveau 4", "ENS Yaoundé · Département d’informatique · Niveau 4"], ["ens-info|Niveau 5", "ENS Yaoundé · Département d’informatique · Niveau 5"], ["ens-bio|Niveau 1", "ENS Yaoundé · Département de biosciences · Niveau 1"], ["ens-bio|Niveau 2", "ENS Yaoundé · Département de biosciences · Niveau 2"], ["ens-bio|Niveau 3", "ENS Yaoundé · Département de biosciences · Niveau 3"], ["ens-bio|Niveau 4", "ENS Yaoundé · Département de biosciences · Niveau 4"], ["ens-bio|Niveau 5", "ENS Yaoundé · Département de biosciences · Niveau 5"], ["ens-chim|Niveau 1", "ENS Yaoundé · Département de chimie · Niveau 1"], ["ens-chim|Niveau 2", "ENS Yaoundé · Département de chimie · Niveau 2"], ["ens-chim|Niveau 3", "ENS Yaoundé · Département de chimie · Niveau 3"], ["ens-chim|Niveau 4", "ENS Yaoundé · Département de chimie · Niveau 4"], ["ens-chim|Niveau 5", "ENS Yaoundé · Département de chimie · Niveau 5"], ["dla-maths|L1", "Douala · Faculté des sciences · Mathématiques · L1"], ["dla-maths|L2", "Douala · Faculté des sciences · Mathématiques · L2"], ["dla-maths|L3", "Douala · Faculté des sciences · Mathématiques · L3"], ["dla-maths|M1", "Douala · Faculté des sciences · Mathématiques · M1"], ["dla-maths|M2", "Douala · Faculté des sciences · Mathématiques · M2"], ["dla-phys|L1", "Douala · Faculté des sciences · Physique · L1"], ["dla-phys|L2", "Douala · Faculté des sciences · Physique · L2"], ["dla-phys|L3", "Douala · Faculté des sciences · Physique · L3"], ["dla-phys|M1", "Douala · Faculté des sciences · Physique · M1"], ["dla-phys|M2", "Douala · Faculté des sciences · Physique · M2"], ["dla-info|L1", "Douala · Faculté des sciences · Informatique · L1"], ["dla-info|L2", "Douala · Faculté des sciences · Informatique · L2"], ["dla-info|L3", "Douala · Faculté des sciences · Informatique · L3"], ["dla-info|M1", "Douala · Faculté des sciences · Informatique · M1"], ["dla-info|M2", "Douala · Faculté des sciences · Informatique · M2"], ["dla-bio|L1", "Douala · Faculté des sciences · Biosciences · L1"], ["dla-bio|L2", "Douala · Faculté des sciences · Biosciences · L2"], ["dla-bio|L3", "Douala · Faculté des sciences · Biosciences · L3"], ["dla-bio|M1", "Douala · Faculté des sciences · Biosciences · M1"], ["dla-bio|M2", "Douala · Faculté des sciences · Biosciences · M2"], ["dla-chim|L1", "Douala · Faculté des sciences · Chimie · L1"], ["dla-chim|L2", "Douala · Faculté des sciences · Chimie · L2"], ["dla-chim|L3", "Douala · Faculté des sciences · Chimie · L3"], ["dla-chim|M1", "Douala · Faculté des sciences · Chimie · M1"], ["dla-chim|M2", "Douala · Faculté des sciences · Chimie · M2"]];
 const CLASS_KEYS = new Set(CLASSES.map(c => c[0]));
@@ -130,6 +130,11 @@ async function hashPass(pass, saltB64) {
   const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: unb64(saltB64), iterations: 20000 }, key, 256);
   return b64(new Uint8Array(bits));
 }
+function normId(p) {
+  const v = String(p || '').trim().toLowerCase();
+  if (v.includes('@')) return /^[^\s@]{1,64}@[^\s@]+\.[a-z]{2,}$/.test(v) && v.length <= 120 ? v : '';
+  return normPhone(v);
+}
 function normPhone(p) {
   let d = String(p || '').replace(/[^0-9]/g, '');
   if (d.startsWith('00')) d = d.slice(2);
@@ -148,13 +153,14 @@ async function startSession(env, uid) {
   await env.DB.prepare('UPDATE users SET seen = ? WHERE id = ?').bind(Date.now(), uid).run();
   return token;
 }
-const pub = u => ({ name: u.name, phone: '+' + u.phone, data: u.data ? JSON.parse(u.data) : null });
+const shown = x => String(x).includes('@') ? x : '+' + x;
+const pub = u => ({ name: u.name, phone: shown(u.phone), data: u.data ? JSON.parse(u.data) : null });
 async function auth(req, env, h, action) {
   let b; try { b = await req.json(); } catch (e) { return json({ error: 'bad_request' }, 400, h); }
   const ip = req.headers.get('CF-Connecting-IP') || '?';
   if (action === 'signup' || action === 'login') {
     if ((await count(env, 'auth:' + ip)) >= 40) return json({ error: 'busy' }, 429, h);
-    const phone = normPhone(b.phone), pass = String(b.password || '');
+    const phone = normId(b.phone), pass = String(b.password || '');
     if (!phone) return json({ error: 'bad_phone' }, 400, h);
     if (pass.length < 6 || pass.length > 100) return json({ error: 'bad_password' }, 400, h);
     if (action === 'signup') {
@@ -166,7 +172,7 @@ async function auth(req, env, h, action) {
       const data = b.data && typeof b.data === 'object' ? JSON.stringify(b.data).slice(0, 60000) : null;
       const r = await env.DB.prepare('INSERT INTO users (phone, name, salt, hash, data, created, seen) VALUES (?, ?, ?, ?, ?, ?, ?) RETURNING id').bind(phone, name, salt, hash, data, Date.now(), Date.now()).first();
       const token = await startSession(env, r.id);
-      return json({ token, user: { name, phone: '+' + phone, data: b.data || null } }, 200, h);
+      return json({ token, user: { name, phone: shown(phone), data: b.data || null } }, 200, h);
     }
     const u = await env.DB.prepare('SELECT id, phone, name, salt, hash, data FROM users WHERE phone = ?').bind(phone).first();
     if (!u || !same(await hashPass(pass, u.salt), u.hash)) { await bump(env, 'auth:' + ip); return json({ error: 'bad_login' }, 403, h); }
@@ -245,10 +251,10 @@ async function admin(req, env) {
   }
   if (b.action === 'users') {
     const [l, n] = await Promise.all([env.DB.prepare('SELECT phone, name, data, created, seen FROM users ORDER BY created DESC LIMIT 200').all(), env.DB.prepare('SELECT COUNT(*) AS n FROM users').first()]);
-    return json({ total: n ? n.n : 0, items: (l.results || []).map(x => { let d = {}; try { d = JSON.parse(x.data || '{}') || {}; } catch (e) {} return { phone: '+' + x.phone, name: x.name, cls: d.pid ? d.pid + '|' + (d.level || '') : '', created: x.created, seen: x.seen }; }) });
+    return json({ total: n ? n.n : 0, items: (l.results || []).map(x => { let d = {}; try { d = JSON.parse(x.data || '{}') || {}; } catch (e) {} return { phone: shown(x.phone), name: x.name, cls: d.pid ? d.pid + '|' + (d.level || '') : '', created: x.created, seen: x.seen }; }) });
   }
   if (b.action === 'reset') {
-    const phone = normPhone(b.phone); const u = phone && await env.DB.prepare('SELECT id FROM users WHERE phone = ?').bind(phone).first();
+    const phone = normId(b.phone); const u = phone && await env.DB.prepare('SELECT id FROM users WHERE phone = ?').bind(phone).first();
     if (!u) return json({ error: 'no_user' }, 404);
     const A = 'abcdefghjkmnpqrstuvwxyz23456789', v = crypto.getRandomValues(new Uint8Array(8)), pass = Array.from(v, x => A[x % A.length]).join('');
     const salt = b64(crypto.getRandomValues(new Uint8Array(16)));
@@ -278,9 +284,9 @@ const ADMIN_HTML = `<!doctype html><html lang="fr"><head><meta charset="utf-8"><
 <h2>Comptes étudiants</h2>
 <button id="ul">Afficher les comptes</button>
 <p id="utot"></p>
-<label for="rp">Mot de passe oublié : numéro de l\'étudiant</label><input id="rp" placeholder="ex. 6 77 12 34 56">
+<label for="rp">Mot de passe oublié : téléphone ou email de l\'étudiant</label><input id="rp" placeholder="ex. 6 77 12 34 56 ou nom@exemple.com">
 <button id="rst">Créer un mot de passe provisoire</button>
-<table><thead><tr><th>Téléphone</th><th>Nom</th><th>Classe</th><th>Inscrit le</th></tr></thead><tbody id="users"></tbody></table>
+<table><thead><tr><th>Téléphone / email</th><th>Nom</th><th>Classe</th><th>Inscrit le</th></tr></thead><tbody id="users"></tbody></table>
 <script>
 const C=${JSON.stringify(CLASSES)};const L=Object.fromEntries(C);const $=id=>document.getElementById(id);
 C.forEach(c=>{const o=document.createElement('option');o.value=c[0];o.textContent=c[1];$('cls').appendChild(o);});
@@ -293,7 +299,7 @@ $('usage').textContent='Questions posées à l\\'assistant aujourd\\'hui (tous �
 $('load').onclick=load;
 async function users(){const d=await api({action:'users'});if(d.error){say(d.error==='bad_key'?'Clé incorrecte.':'Erreur : '+d.error);return;}$('utot').textContent='Comptes créés : '+d.total;$('users').innerHTML='';d.items.forEach(x=>{const tr=document.createElement('tr');[x.phone,x.name,L[x.cls]||x.cls,new Date(x.created).toLocaleDateString('fr-FR')].forEach(v=>{const td=document.createElement('td');td.textContent=v;tr.appendChild(td);});$('users').appendChild(tr);});}
 $('ul').onclick=users;
-$('rst').onclick=async()=>{const d=await api({action:'reset',phone:$('rp').value});if(d.password)say('Mot de passe provisoire : '+d.password+' (à envoyer à l\'étudiant en privé ; il pourra le changer en se reconnectant).');else say(d.error==='no_user'?'Aucun compte avec ce numéro.':(d.error==='bad_key'?'Clé incorrecte.':'Erreur : '+d.error));};
+$('rst').onclick=async()=>{const d=await api({action:'reset',phone:$('rp').value});if(d.password)say('Mot de passe provisoire : '+d.password+' (à envoyer à l\'étudiant en privé ; il pourra le changer en se reconnectant).');else say(d.error==='no_user'?'Aucun compte avec ce numéro ou cet email.':(d.error==='bad_key'?'Clé incorrecte.':'Erreur : '+d.error));};
 $('add').onclick=async()=>{const d=await api({action:'create',cls:$('cls').value,name:$('nm').value});if(d.code){say('Code créé : '+d.code+' (à envoyer au délégué en privé).');load();}else say(d.error==='bad_key'?'Clé incorrecte.':'Erreur : '+d.error);};
 </script></body></html>`;
 
