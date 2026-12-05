@@ -324,7 +324,7 @@ export default {
       if (url.pathname === '/admin/api' && req.method === 'POST') return await admin(req, env);
       if (url.pathname === '/') return json({ ok: true, service: 'campus' }, 200, h);
       if (url.pathname === '/diag') {
-        const out = { db: true, gemini_key: !!(env.GEMINI_API_KEY || '').trim(), gemini_key_starts_AIza: String(env.GEMINI_API_KEY || '').trim().startsWith('AIza'), admin_key: !!(env.ADMIN_KEY || '').trim(), admin_key_length: String(env.ADMIN_KEY || '').trim().length };
+        const out = { version: 'comptes-3', origin_vue: req.headers.get('Origin') || '', db: true, gemini_key: !!(env.GEMINI_API_KEY || '').trim(), gemini_key_starts_AIza: String(env.GEMINI_API_KEY || '').trim().startsWith('AIza'), admin_key: !!(env.ADMIN_KEY || '').trim(), admin_key_length: String(env.ADMIN_KEY || '').trim().length };
         if (out.gemini_key && (await bump(env, 'diag')) <= 20) {
           try { await callGemini(env, 'Réponds en un mot.', [{ role: 'user', parts: [{ text: 'Dis bonjour.' }] }]); out.gemini_test = 'ok'; }
           catch (e) { out.gemini_test = String(e.message || e).replace(/AIza[0-9A-Za-z_-]+/g, '***').slice(0, 300); }

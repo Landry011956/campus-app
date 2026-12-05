@@ -841,8 +841,8 @@ class Component extends DCLogic {
         if (saved) keep.forEach(k => { if (saved[k] !== undefined) nx[k] = saved[k]; });
         nx.screen = (signup ? st.wasStarted : (saved && saved.pid)) ? 'home' : 'onboarding';
         this.setState(nx); }
-      else { const e = r.d.error; this.setState({ authBusy: false, authErr: e === 'exists' ? t.authErrExists : e === 'bad_login' ? t.authErrLogin : e === 'bad_phone' ? t.authErrPhone : e === 'bad_password' ? t.authErrPass : e === 'bad_name' ? t.authErrName : e === 'busy' ? t.authErrBusy : t.delegNet }); }
-    }).catch(() => this.setState({ authBusy: false, authErr: t.delegNet })); }
+      else { const e = r.d.error; this.setState({ authBusy: false, authErr: e === 'exists' ? t.authErrExists : e === 'bad_login' ? t.authErrLogin : e === 'bad_phone' ? t.authErrPhone : e === 'bad_password' ? t.authErrPass : e === 'bad_name' ? t.authErrName : e === 'busy' ? t.authErrBusy : t.delegNet + ' (' + r.status + (e ? ' ' + e : '') + ')' }); }
+    }).catch(err => this.setState({ authBusy: false, authErr: t.delegNet + ' (réseau : ' + String(err && err.message || err).slice(0, 60) + ')' })); }
   authLogout() { const tok = this.state.authTok; if (tok) postJson('/auth/logout', { token: tok }).catch(() => {}); this.setState({ authTok: '', authName: '', authPhone: '', authMode: 'login', screen: 'account', wasStarted: true, pwOpen: false }); }
   savePw() { const st = this.state, t = T[st.lang], np = st.pwDraft || ''; if (np.length < 6) return this.setState({ pwMsg: t.authErrPass });
     postJson('/auth/password', { token: st.authTok, newPassword: np }).then(r => this.setState(r.ok ? { pwMsg: t.authPwOk, pwDraft: '', pwOpen: false } : { pwMsg: t.delegNet })).catch(() => this.setState({ pwMsg: t.delegNet })); }
