@@ -175,7 +175,7 @@ footer .legal{border-top:1px solid rgba(255,255,255,.12);margin-top:40px;padding
       <li><a href="#comment">Comment ça marche</a></li>
       <li><a href="#faq">FAQ</a></li>
     </ul>
-    <a class="btn btn-y" href="https://landry011956.github.io/campus-app/" target="_blank" rel="noopener">Ouvrir l'app</a>
+    <a class="btn btn-y" href="../?app=1">Ouvrir l'app</a>
   </div>
 </nav>
 
@@ -186,7 +186,7 @@ footer .legal{border-top:1px solid rgba(255,255,255,.12);margin-top:40px;padding
       <h1>Tes examens, <em>maîtrisés<svg viewBox="0 0 300 14" preserveAspectRatio="none"><path d="M3 10 C 80 2, 200 2, 297 8" stroke="#F2B705" stroke-width="5" fill="none" stroke-linecap="round"/></svg></em> avant le jour J.</h1>
       <p class="lead">Anciens sujets corrigés pas à pas, cours de ta filière, emploi du temps de ta classe et un assistant IA qui écrit les maths comme ton prof. Pensé pour l'UY1, l'ENSPY, l'ENS Yaoundé et l'Université de Douala.</p>
       <div class="cta">
-        <a class="btn btn-y" href="https://landry011956.github.io/campus-app/" target="_blank" rel="noopener">Commencer gratuitement →</a>
+        <a class="btn btn-y" href="../?app=1">Commencer gratuitement →</a>
         <a class="btn btn-o" href="#fonctions">Voir ce que fait Campus</a>
       </div>
       <div class="facts"><span>Sans inscription payante</span><span>Marche hors connexion</span><span>Français &amp; English</span></div>
@@ -414,12 +414,12 @@ footer .legal{border-top:1px solid rgba(255,255,255,.12);margin-top:40px;padding
       <div style="position:relative">
         <h2>Les examens arrivent.<br>Commence à réviser aujourd'hui.</h2>
         <p>Gratuit, en français et en anglais, et pensé pour ton campus.</p>
-        <a class="btn btn-y" href="https://landry011956.github.io/campus-app/" target="_blank" rel="noopener">Ouvrir Campus →</a>
+        <a class="btn btn-y" href="../?app=1">Ouvrir Campus →</a>
       </div>
       <div class="share">
         <h3>📲 Partage à ta classe</h3>
         <p>Envoie le lien dans le groupe WhatsApp de ta promo. Plus vous êtes nombreux, plus Campus s'enrichit.</p>
-        <a class="btn btn-g" style="background:#25D366;color:#08281F" href="https://wa.me/?text=R%C3%A9vise%20tes%20examens%20avec%20Campus%20%3A%20https%3A%2F%2Flandry011956.github.io%2Fcampus-app%2F" target="_blank" rel="noopener">Partager sur WhatsApp</a>
+        <a class="btn btn-g" style="background:#25D366;color:#08281F" id="wa" href="https://wa.me/?text=R%C3%A9vise%20tes%20examens%20avec%20Campus" target="_blank" rel="noopener">Partager sur WhatsApp</a>
       </div>
     </div>
   </div>
@@ -431,7 +431,7 @@ footer .legal{border-top:1px solid rgba(255,255,255,.12);margin-top:40px;padding
       <div><a class="brand" href="#top" style="color:#fff"><i>C</i>Campus</a><p style="margin-top:14px;max-width:320px">L'appli de révision des étudiants en sciences de Yaoundé et Douala.</p></div>
       <div><h4>Écoles</h4><ul><li>Université de Yaoundé I</li><li>ENSPY</li><li>ENS Yaoundé</li><li>Université de Douala</li></ul></div>
       <div><h4>Filières</h4><ul><li>Mathématiques</li><li>Physique</li><li>Informatique</li><li>Biosciences</li><li>Chimie</li></ul></div>
-      <div><h4>Campus</h4><ul><li><a href="https://landry011956.github.io/campus-app/" target="_blank" rel="noopener">Ouvrir l'app</a></li><li><a href="#fonctions">Fonctions</a></li><li><a href="#faq">FAQ</a></li></ul></div>
+      <div><h4>Campus</h4><ul><li><a href="../?app=1">Ouvrir l'app</a></li><li><a href="#fonctions">Fonctions</a></li><li><a href="#faq">FAQ</a></li></ul></div>
     </div>
     <div class="legal"><span>© 2026 Campus</span><span>Campus est un projet indépendant, non affilié aux universités citées.</span></div>
   </div>
@@ -440,6 +440,7 @@ footer .legal{border-top:1px solid rgba(255,255,255,.12);margin-top:40px;padding
 <script>
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.12});
 document.querySelectorAll('.rv').forEach(el=>io.observe(el));
+document.getElementById('wa').href='https://wa.me/?text='+encodeURIComponent('Révise tes examens avec Campus : '+location.href.split('#')[0]);
 </script>
 </body>
 </html>
