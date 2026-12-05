@@ -51,11 +51,11 @@ async function count(env, k) {
 }
 
 async function callGemini(env, sys, contents) {
-  const models = [env.GEMINI_MODEL || 'gemini-3.5-flash-lite', 'gemini-3.1-flash-lite'];
+  const models = [...new Set([env.GEMINI_MODEL, 'gemini-3.5-flash-lite', 'gemini-3.1-flash-lite', 'gemini-flash-lite-latest', 'gemini-2.5-flash-lite'].filter(Boolean))];
   let last = '';
   for (const m of models) {
     const r = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + m + ':generateContent', {
-      method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': env.GEMINI_API_KEY },
+      method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': String(env.GEMINI_API_KEY || '').trim() },
       body: JSON.stringify({ systemInstruction: { parts: [{ text: sys }] }, contents, generationConfig: { temperature: 0.4, maxOutputTokens: 900 } })
     });
     if (r.ok) {
@@ -67,6 +67,7 @@ async function callGemini(env, sys, contents) {
     } else last = r.status + ' ' + (await r.text()).slice(0, 200);
     if (!(last.startsWith('404') || last.startsWith('400'))) break;
   }
+  console.log('gemini error', last);
   throw new Error('gemini ' + last);
 }
 async function callGroq(env, sys, contents) {
@@ -145,7 +146,7 @@ async function me(req, env, h) {
   return json({ cls: d.cls, label: c ? c[1] : d.cls, name: d.name }, 200, h);
 }
 
-function same(a, b) { a = String(a || ''); b = String(b || ''); if (!b || a.length !== b.length) return false; let r = 0; for (let i = 0; i < a.length; i++) r |= a.charCodeAt(i) ^ b.charCodeAt(i); return r === 0; }
+function same(a, b) { a = String(a || '').trim(); b = String(b || '').trim(); if (!b || a.length !== b.length) return false; let r = 0; for (let i = 0; i < a.length; i++) r |= a.charCodeAt(i) ^ b.charCodeAt(i); return r === 0; }
 function newCode() { const A = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; const v = crypto.getRandomValues(new Uint8Array(8)); return Array.from(v, x => A[x % A.length]).join(''); }
 
 async function admin(req, env) {
@@ -210,6 +211,14 @@ export default {
       if (url.pathname === '/admin' && req.method === 'GET') return new Response(ADMIN_HTML, { headers: { 'Content-Type': 'text/html; charset=utf-8', 'X-Frame-Options': 'DENY', 'Cache-Control': 'no-store' } });
       if (url.pathname === '/admin/api' && req.method === 'POST') return await admin(req, env);
       if (url.pathname === '/') return json({ ok: true, service: 'campus' }, 200, h);
+      if (url.pathname === '/diag') {
+        const out = { db: true, gemini_key: !!(env.GEMINI_API_KEY || '').trim(), gemini_key_starts_AIza: String(env.GEMINI_API_KEY || '').trim().startsWith('AIza'), admin_key: !!(env.ADMIN_KEY || '').trim(), admin_key_length: String(env.ADMIN_KEY || '').trim().length };
+        if (out.gemini_key && (await bump(env, 'diag')) <= 20) {
+          try { await callGemini(env, 'Réponds en un mot.', [{ role: 'user', parts: [{ text: 'Dis bonjour.' }] }]); out.gemini_test = 'ok'; }
+          catch (e) { out.gemini_test = String(e.message || e).replace(/AIza[0-9A-Za-z_-]+/g, '***').slice(0, 300); }
+        }
+        return json(out, 200, Object.assign({ 'Cache-Control': 'no-store' }, h));
+      }
       return json({ error: 'not_found' }, 404, h);
     } catch (e) {
       console.log('error', e && e.message);
