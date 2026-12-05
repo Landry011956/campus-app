@@ -25,6 +25,17 @@ body=body.replace(anchor, anchor+'<div style="background: #FFF4D6; color: #6B480
 sa=s.index('data-dc-script'); sa=s.index('>',sa)+1; sb=s.index('</script>',sa)
 logic=s[sa:sb]
 shutil.copy('/tmp/mj/node_modules/preact/dist/preact.min.umd.js', OUT+'/preact.min.js')
+KX='/tmp/mj/node_modules/katex/dist'
+os.makedirs(OUT+'/katex/fonts')
+for f in ['katex.min.css','katex.min.js','contrib/auto-render.min.js']: shutil.copy(KX+'/'+f, OUT+'/katex/'+os.path.basename(f))
+for f in os.listdir(KX+'/fonts'):
+    if f.endswith('.woff2'): shutil.copy(KX+'/fonts/'+f, OUT+'/katex/fonts/'+f)
+# katex css: only woff2 shipped
+css=open(OUT+'/katex/katex.min.css').read()
+css=re.sub(r',url\(fonts/[^)]+\.woff\) format\("woff"\),url\(fonts/[^)]+\.ttf\) format\("truetype"\)','',css)
+open(OUT+'/katex/katex.min.css','w').write(css)
+API_URL=(open('/home/user/campus-build/api-url.txt').read().strip() if os.path.exists('/home/user/campus-build/api-url.txt') else '')
+open(OUT+'/config.js','w').write('window.CAMPUS_API=%s;window.CAMPUS_AI_MAX=%d;\n'%(json.dumps(API_URL.rstrip('/')), 10 if API_URL else 5))
 runtime=r"""(function(){
 var P=window.preact, h=P.h;
 var HOLE=/\{\{\s*([^}]+?)\s*\}\}/g;
@@ -51,10 +62,10 @@ window.DCLogic=class extends P.Component{render(){if(!TPL)TPL=document.getElemen
 open(OUT+'/runtime.js','w',encoding='utf-8').write(runtime)
 open(OUT+'/app.js','w',encoding='utf-8').write(logic)
 boot=r"""(function(){
-var KEY='campus-test-v1', KEEP=['lang','pid','level','tasks','dl','marks','ann','fcReview','aiLeft','aiDone','autoDone','mi','grp','sgrp','parc','chat'];
+var KEY='campus-test-v1', KEEP=['lang','pid','level','tasks','dl','marks','ann','fcReview','aiLeft','aiDone','autoDone','mi','grp','sgrp','parc','chat','aiMax','delegCode','delegCls','delegLabel','delegName'];
 var dm=Component.prototype.componentDidMount, du=Component.prototype.componentDidUpdate;
 Component.prototype.componentDidMount=function(){
- try{var sv=JSON.parse(localStorage.getItem(KEY)||'null');if(sv){var st={};KEEP.forEach(function(k){if(sv[k]!==undefined)st[k]=sv[k];});if(sv.day!==new Date().toDateString()){st.aiLeft=5;st.aiDone=false;}if(sv.started)st.screen='home';this.setState(st);}}catch(e){}
+ try{var sv=JSON.parse(localStorage.getItem(KEY)||'null');if(sv){var st={};KEEP.forEach(function(k){if(sv[k]!==undefined)st[k]=sv[k];});if(sv.day!==new Date().toDateString()){st.aiLeft=window.CAMPUS_AI_MAX||5;st.aiDone=false;}st.aiBusy=false;if(sv.started)st.screen='home';this.setState(st);}}catch(e){}
  if(dm)dm.call(this);
 };
 Component.prototype.componentDidUpdate=function(){
@@ -62,6 +73,11 @@ Component.prototype.componentDidUpdate=function(){
  if(du)du.apply(this,arguments);
 };
 preact.render(preact.h(Component,{}),document.getElementById('app'));
+function esc(x){return x.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function md(x){return esc(x).split('\n').map(function(l){l=l.replace(/^\s*#{1,4}\s+(.*)$/,'<strong>$1</strong>').replace(/^(\s*)[*-]\s+/,'$1• ');return l.replace(/\*\*([^*\n]+)\*\*/g,'<strong>$1</strong>');}).join('\n');}
+function tex(){if(!window.renderMathInElement)return;document.documentElement.classList.add('katex-on');var els=document.querySelectorAll('.ai-tex');for(var i=0;i<els.length;i++){var el=els[i],src=el.getAttribute('data-tex')||'';if(el.__src===src)continue;el.__src=src;el.innerHTML=md(src);try{renderMathInElement(el,{delimiters:[{left:'$$',right:'$$',display:true},{left:'\\[',right:'\\]',display:true},{left:'$',right:'$',display:false},{left:'\\(',right:'\\)',display:false}],throwOnError:false});}catch(e){}}}
+new MutationObserver(tex).observe(document.getElementById('app'),{subtree:true,childList:true,attributes:true,attributeFilter:['data-tex']});
+window.addEventListener('load',tex);tex();
 if('serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js').catch(function(){});}
 })();
 """
@@ -83,17 +99,22 @@ index=f"""<!doctype html>
 <body>
 <div id="app"></div>
 <template id="tpl">{body}</template>
+<link rel="stylesheet" href="./katex/katex.min.css">
+<style>.katex-on [data-hide="1"]{{display:none}}.ai-tex .katex-display{{overflow-x:auto;overflow-y:hidden;margin:6px 0}}.ai-tex:empty{{display:none}}</style>
+<script src="./config.js"></script>
 <script src="./preact.min.js"></script>
 <script src="./runtime.js"></script>
 <script src="./app.js"></script>
+<script src="./katex/katex.min.js" defer></script>
+<script src="./katex/auto-render.min.js" defer></script>
 <script src="./boot.js"></script>
 </body>
 </html>
 """
 open(OUT+'/index.html','w',encoding='utf-8').write(index)
-files=['./','./index.html','./preact.min.js','./runtime.js','./app.js','./boot.js','./manifest.webmanifest','./icon-192.png','./icon-512.png']+['./img/%s.svg'%n for n in BLOBS.values()]
+files=['./','./index.html','./config.js','./katex/katex.min.css','./katex/katex.min.js','./katex/auto-render.min.js','./preact.min.js','./runtime.js','./app.js','./boot.js','./manifest.webmanifest','./icon-192.png','./icon-512.png']+['./img/%s.svg'%n for n in BLOBS.values()]
 import hashlib
-_h=hashlib.sha1(b''.join(open(OUT+'/'+f,'rb').read() for f in ['index.html','app.js','runtime.js','boot.js'] if os.path.exists(OUT+'/'+f))).hexdigest()[:10]
+_h=hashlib.sha1(b''.join(open(OUT+'/'+f,'rb').read() for f in ['index.html','app.js','runtime.js','boot.js','config.js'] if os.path.exists(OUT+'/'+f))).hexdigest()[:10]
 sw="""const C='campus-'+%s;const F=%s;
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(F)).then(()=>self.skipWaiting()));});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));});

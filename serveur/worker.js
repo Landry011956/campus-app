@@ -1,0 +1,218 @@
+// Campus — petit serveur (Cloudflare Worker)
+// Rôles : 1) assistant IA gratuit (Gemini, secours Groq facultatif)
+//         2) annonces de classe publiées uniquement par les délégués (codes)
+//         3) page /admin pour créer ou retirer les codes délégués
+// Réglages (Settings > Variables and Secrets) :
+//   GEMINI_API_KEY  (secret, obligatoire)   ADMIN_KEY (secret, obligatoire)
+//   GROQ_API_KEY    (secret, facultatif)    GEMINI_MODEL, GROQ_MODEL (texte, facultatif)
+//   USER_DAILY (10)  IP_DAILY (150)  GLOBAL_DAILY (800)  ALLOWED_ORIGINS
+// Liaison base de données : D1, nom de variable « DB ».
+
+const CLASSES = [["y1-maths|L1", "Yaoundé I · Faculté des sciences · Mathématiques · L1"], ["y1-maths|L2", "Yaoundé I · Faculté des sciences · Mathématiques · L2"], ["y1-maths|L3", "Yaoundé I · Faculté des sciences · Mathématiques · L3"], ["y1-maths|M1", "Yaoundé I · Faculté des sciences · Mathématiques · M1"], ["y1-maths|M2", "Yaoundé I · Faculté des sciences · Mathématiques · M2"], ["y1-phys|L1", "Yaoundé I · Faculté des sciences · Physique · L1"], ["y1-phys|L2", "Yaoundé I · Faculté des sciences · Physique · L2"], ["y1-phys|L3", "Yaoundé I · Faculté des sciences · Physique · L3"], ["y1-phys|M1", "Yaoundé I · Faculté des sciences · Physique · M1"], ["y1-phys|M2", "Yaoundé I · Faculté des sciences · Physique · M2"], ["y1-info|L1", "Yaoundé I · Faculté des sciences · Informatique · L1"], ["y1-info|L2", "Yaoundé I · Faculté des sciences · Informatique · L2"], ["y1-info|L3", "Yaoundé I · Faculté des sciences · Informatique · L3"], ["y1-info|M1", "Yaoundé I · Faculté des sciences · Informatique · M1"], ["y1-info|M2", "Yaoundé I · Faculté des sciences · Informatique · M2"], ["y1-bio|L1", "Yaoundé I · Faculté des sciences · Biosciences · L1"], ["y1-bio|L2", "Yaoundé I · Faculté des sciences · Biosciences · L2"], ["y1-bio|L3", "Yaoundé I · Faculté des sciences · Biosciences · L3"], ["y1-bio|M1", "Yaoundé I · Faculté des sciences · Biosciences · M1"], ["y1-bio|M2", "Yaoundé I · Faculté des sciences · Biosciences · M2"], ["y1-chim|L1", "Yaoundé I · Faculté des sciences · Chimie · L1"], ["y1-chim|L2", "Yaoundé I · Faculté des sciences · Chimie · L2"], ["y1-chim|L3", "Yaoundé I · Faculté des sciences · Chimie · L3"], ["y1-chim|M1", "Yaoundé I · Faculté des sciences · Chimie · M1"], ["y1-chim|M2", "Yaoundé I · Faculté des sciences · Chimie · M2"], ["enspy-msp|Niveau 1", "ENSPY · Mathématiques et sciences physiques (MSP), niveaux 1 et 2 · Niveau 1"], ["enspy-msp|Niveau 2", "ENSPY · Mathématiques et sciences physiques (MSP), niveaux 1 et 2 · Niveau 2"], ["enspy-gi|Niveau 3", "ENSPY · Génie informatique (niveaux 3 à 5) · Niveau 3"], ["enspy-gi|Niveau 4", "ENSPY · Génie informatique (niveaux 3 à 5) · Niveau 4"], ["enspy-gi|Niveau 5", "ENSPY · Génie informatique (niveaux 3 à 5) · Niveau 5"], ["enspy-gc|Niveau 3", "ENSPY · Génie civil et urbain (niveaux 3 à 5) · Niveau 3"], ["enspy-gc|Niveau 4", "ENSPY · Génie civil et urbain (niveaux 3 à 5) · Niveau 4"], ["enspy-gc|Niveau 5", "ENSPY · Génie civil et urbain (niveaux 3 à 5) · Niveau 5"], ["enspy-ge|Niveau 3", "ENSPY · Génie électrique et télécommunications (niveaux 3 à 5) · Niveau 3"], ["enspy-ge|Niveau 4", "ENSPY · Génie électrique et télécommunications (niveaux 3 à 5) · Niveau 4"], ["enspy-ge|Niveau 5", "ENSPY · Génie électrique et télécommunications (niveaux 3 à 5) · Niveau 5"], ["enspy-gim|Niveau 3", "ENSPY · Génie industriel et mécanique (niveaux 3 à 5) · Niveau 3"], ["enspy-gim|Niveau 4", "ENSPY · Génie industriel et mécanique (niveaux 3 à 5) · Niveau 4"], ["enspy-gim|Niveau 5", "ENSPY · Génie industriel et mécanique (niveaux 3 à 5) · Niveau 5"], ["enspy-mai|Niveau 3", "ENSPY · Modélisation et applications industrielles (data science et IA) (niveaux 3 à 5) · Niveau 3"], ["enspy-mai|Niveau 4", "ENSPY · Modélisation et applications industrielles (data science et IA) (niveaux 3 à 5) · Niveau 4"], ["enspy-mai|Niveau 5", "ENSPY · Modélisation et applications industrielles (data science et IA) (niveaux 3 à 5) · Niveau 5"], ["enspy-met|Niveau 3", "ENSPY · Météorologie (niveaux 3 à 5) · Niveau 3"], ["enspy-met|Niveau 4", "ENSPY · Météorologie (niveaux 3 à 5) · Niveau 4"], ["enspy-met|Niveau 5", "ENSPY · Météorologie (niveaux 3 à 5) · Niveau 5"], ["ens-maths|Niveau 1", "ENS Yaoundé · Département de mathématiques · Niveau 1"], ["ens-maths|Niveau 2", "ENS Yaoundé · Département de mathématiques · Niveau 2"], ["ens-maths|Niveau 3", "ENS Yaoundé · Département de mathématiques · Niveau 3"], ["ens-maths|Niveau 4", "ENS Yaoundé · Département de mathématiques · Niveau 4"], ["ens-maths|Niveau 5", "ENS Yaoundé · Département de mathématiques · Niveau 5"], ["ens-phys|Niveau 1", "ENS Yaoundé · Département de physique · Niveau 1"], ["ens-phys|Niveau 2", "ENS Yaoundé · Département de physique · Niveau 2"], ["ens-phys|Niveau 3", "ENS Yaoundé · Département de physique · Niveau 3"], ["ens-phys|Niveau 4", "ENS Yaoundé · Département de physique · Niveau 4"], ["ens-phys|Niveau 5", "ENS Yaoundé · Département de physique · Niveau 5"], ["ens-info|Niveau 1", "ENS Yaoundé · Département d’informatique · Niveau 1"], ["ens-info|Niveau 2", "ENS Yaoundé · Département d’informatique · Niveau 2"], ["ens-info|Niveau 3", "ENS Yaoundé · Département d’informatique · Niveau 3"], ["ens-info|Niveau 4", "ENS Yaoundé · Département d’informatique · Niveau 4"], ["ens-info|Niveau 5", "ENS Yaoundé · Département d’informatique · Niveau 5"], ["ens-bio|Niveau 1", "ENS Yaoundé · Département de biosciences · Niveau 1"], ["ens-bio|Niveau 2", "ENS Yaoundé · Département de biosciences · Niveau 2"], ["ens-bio|Niveau 3", "ENS Yaoundé · Département de biosciences · Niveau 3"], ["ens-bio|Niveau 4", "ENS Yaoundé · Département de biosciences · Niveau 4"], ["ens-bio|Niveau 5", "ENS Yaoundé · Département de biosciences · Niveau 5"], ["ens-chim|Niveau 1", "ENS Yaoundé · Département de chimie · Niveau 1"], ["ens-chim|Niveau 2", "ENS Yaoundé · Département de chimie · Niveau 2"], ["ens-chim|Niveau 3", "ENS Yaoundé · Département de chimie · Niveau 3"], ["ens-chim|Niveau 4", "ENS Yaoundé · Département de chimie · Niveau 4"], ["ens-chim|Niveau 5", "ENS Yaoundé · Département de chimie · Niveau 5"], ["dla-maths|L1", "Douala · Faculté des sciences · Mathématiques · L1"], ["dla-maths|L2", "Douala · Faculté des sciences · Mathématiques · L2"], ["dla-maths|L3", "Douala · Faculté des sciences · Mathématiques · L3"], ["dla-maths|M1", "Douala · Faculté des sciences · Mathématiques · M1"], ["dla-maths|M2", "Douala · Faculté des sciences · Mathématiques · M2"], ["dla-phys|L1", "Douala · Faculté des sciences · Physique · L1"], ["dla-phys|L2", "Douala · Faculté des sciences · Physique · L2"], ["dla-phys|L3", "Douala · Faculté des sciences · Physique · L3"], ["dla-phys|M1", "Douala · Faculté des sciences · Physique · M1"], ["dla-phys|M2", "Douala · Faculté des sciences · Physique · M2"], ["dla-info|L1", "Douala · Faculté des sciences · Informatique · L1"], ["dla-info|L2", "Douala · Faculté des sciences · Informatique · L2"], ["dla-info|L3", "Douala · Faculté des sciences · Informatique · L3"], ["dla-info|M1", "Douala · Faculté des sciences · Informatique · M1"], ["dla-info|M2", "Douala · Faculté des sciences · Informatique · M2"], ["dla-bio|L1", "Douala · Faculté des sciences · Biosciences · L1"], ["dla-bio|L2", "Douala · Faculté des sciences · Biosciences · L2"], ["dla-bio|L3", "Douala · Faculté des sciences · Biosciences · L3"], ["dla-bio|M1", "Douala · Faculté des sciences · Biosciences · M1"], ["dla-bio|M2", "Douala · Faculté des sciences · Biosciences · M2"], ["dla-chim|L1", "Douala · Faculté des sciences · Chimie · L1"], ["dla-chim|L2", "Douala · Faculté des sciences · Chimie · L2"], ["dla-chim|L3", "Douala · Faculté des sciences · Chimie · L3"], ["dla-chim|M1", "Douala · Faculté des sciences · Chimie · M1"], ["dla-chim|M2", "Douala · Faculté des sciences · Chimie · M2"]];
+const CLASS_KEYS = new Set(CLASSES.map(c => c[0]));
+const DEFAULT_ORIGINS = 'https://landry011956.github.io,http://localhost:8000,http://127.0.0.1:8000';
+
+const SYSTEM = `Tu es l'assistant d'étude de Campus, une application pour les étudiants des universités et grandes écoles du Cameroun (Université de Yaoundé I, ENSPY, ENS Yaoundé, Université de Douala).
+Règles :
+- Réponds dans la langue demandée (FR = français, EN = anglais), avec des mots simples, en 250 mots au plus.
+- Explique étape par étape. Pour un exercice, donne d'abord un indice et la méthode ; ne donne la solution complète que si l'étudiant la demande.
+- Écris TOUTES les formules mathématiques en LaTeX : $...$ dans le texte, $$...$$ pour une formule isolée. Jamais de formule en texte brut.
+- Si tu n'es pas sûr, dis-le. N'invente ni dates d'examen, ni contenus de cours précis, ni noms d'enseignants.
+- Reste sur les études, l'organisation du travail et l'orientation. Pour toute autre demande, recentre poliment.
+- Ne demande jamais de données personnelles.`;
+
+let ready = null;
+async function init(env) {
+  if (!ready) ready = env.DB.batch([
+    env.DB.prepare('CREATE TABLE IF NOT EXISTS usage (day TEXT, k TEXT, n INTEGER, PRIMARY KEY (day, k))'),
+    env.DB.prepare('CREATE TABLE IF NOT EXISTS delegues (code TEXT PRIMARY KEY, cls TEXT, name TEXT, created INTEGER)'),
+    env.DB.prepare('CREATE TABLE IF NOT EXISTS ann (id INTEGER PRIMARY KEY AUTOINCREMENT, cls TEXT, text TEXT, by TEXT, code TEXT, ts INTEGER)'),
+    env.DB.prepare('CREATE INDEX IF NOT EXISTS ann_cls ON ann (cls, ts)')
+  ]).catch(e => { ready = null; throw e; });
+  return ready;
+}
+
+function cors(req, env) {
+  const o = req.headers.get('Origin') || '';
+  const ok = (env.ALLOWED_ORIGINS || DEFAULT_ORIGINS).split(',').map(s => s.trim()).includes(o);
+  return { 'Access-Control-Allow-Origin': ok ? o : 'null', 'Access-Control-Allow-Methods': 'GET, POST, OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type', 'Vary': 'Origin' };
+}
+const json = (data, status, h) => new Response(JSON.stringify(data), { status: status || 200, headers: Object.assign({ 'Content-Type': 'application/json; charset=utf-8' }, h || {}) });
+const today = () => new Date().toISOString().slice(0, 10);
+const num = (v, d) => { const n = parseInt(v, 10); return n > 0 ? n : d; };
+
+async function bump(env, k) {
+  const r = await env.DB.prepare('INSERT INTO usage (day, k, n) VALUES (?, ?, 1) ON CONFLICT (day, k) DO UPDATE SET n = n + 1 RETURNING n').bind(today(), k).first();
+  return r ? r.n : 1;
+}
+async function count(env, k) {
+  const r = await env.DB.prepare('SELECT n FROM usage WHERE day = ? AND k = ?').bind(today(), k).first();
+  return r ? r.n : 0;
+}
+
+async function callGemini(env, sys, contents) {
+  const models = [env.GEMINI_MODEL || 'gemini-3.5-flash-lite', 'gemini-3.1-flash-lite'];
+  let last = '';
+  for (const m of models) {
+    const r = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + m + ':generateContent', {
+      method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': env.GEMINI_API_KEY },
+      body: JSON.stringify({ systemInstruction: { parts: [{ text: sys }] }, contents, generationConfig: { temperature: 0.4, maxOutputTokens: 900 } })
+    });
+    if (r.ok) {
+      const d = await r.json();
+      const t = (((d.candidates || [])[0] || {}).content || {}).parts;
+      const text = (t || []).map(p => p.text || '').join('').trim();
+      if (text) return text;
+      last = 'vide';
+    } else last = r.status + ' ' + (await r.text()).slice(0, 200);
+    if (!(last.startsWith('404') || last.startsWith('400'))) break;
+  }
+  throw new Error('gemini ' + last);
+}
+async function callGroq(env, sys, contents) {
+  const msgs = [{ role: 'system', content: sys }].concat(contents.map(c => ({ role: c.role === 'model' ? 'assistant' : 'user', content: c.parts[0].text })));
+  const r = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+    method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + env.GROQ_API_KEY },
+    body: JSON.stringify({ model: env.GROQ_MODEL || 'llama-3.3-70b-versatile', messages: msgs, temperature: 0.4, max_tokens: 900 })
+  });
+  if (!r.ok) throw new Error('groq ' + r.status);
+  const d = await r.json();
+  return ((d.choices || [])[0] || {}).message.content.trim();
+}
+
+async function ask(req, env, h) {
+  let b; try { b = await req.json(); } catch (e) { return json({ error: 'bad_request' }, 400, h); }
+  const q = String(b.q || '').trim().slice(0, 1000);
+  const lang = b.lang === 'EN' ? 'EN' : 'FR';
+  const dev = String(b.device || '').replace(/[^A-Za-z0-9-]/g, '').slice(0, 40);
+  if (!q || dev.length < 8) return json({ error: 'bad_request' }, 400, h);
+  const ip = req.headers.get('CF-Connecting-IP') || '?';
+  const uMax = num(env.USER_DAILY, 10), iMax = num(env.IP_DAILY, 150), gMax = num(env.GLOBAL_DAILY, 800);
+  const [u, i, g] = await Promise.all([count(env, 'dev:' + dev), count(env, 'ip:' + ip), count(env, 'all')]);
+  if (u >= uMax) return json({ error: 'user_limit', left: 0, max: uMax }, 429, h);
+  if (i >= iMax || g >= gMax) return json({ error: 'busy', left: uMax - u, max: uMax }, 429, h);
+  const c = b.ctx || {};
+  const ctx = ['Langue de réponse : ' + lang, c.inst && 'Établissement : ' + String(c.inst).slice(0, 120), c.fil && 'Filière : ' + String(c.fil).slice(0, 160), c.level && 'Niveau : ' + String(c.level).slice(0, 20), c.subject && 'Matière ouverte : ' + String(c.subject).slice(0, 80)].filter(Boolean).join('\n');
+  const contents = [];
+  (Array.isArray(b.history) ? b.history.slice(-2) : []).forEach(m => {
+    if (m && m.q && m.a) { contents.push({ role: 'user', parts: [{ text: String(m.q).slice(0, 600) }] }); contents.push({ role: 'model', parts: [{ text: String(m.a).slice(0, 1200) }] }); }
+  });
+  contents.push({ role: 'user', parts: [{ text: q }] });
+  const sys = SYSTEM + '\n\nContexte de l\'étudiant :\n' + ctx;
+  let a;
+  try { a = await callGemini(env, sys, contents); }
+  catch (e) {
+    if (!env.GROQ_API_KEY) return json({ error: 'ai_down', left: uMax - u, max: uMax }, 503, h);
+    try { a = await callGroq(env, sys, contents); } catch (e2) { return json({ error: 'ai_down', left: uMax - u, max: uMax }, 503, h); }
+  }
+  const [nu] = await Promise.all([bump(env, 'dev:' + dev), bump(env, 'ip:' + ip), bump(env, 'all')]);
+  return json({ a, left: Math.max(0, uMax - nu), max: uMax }, 200, h);
+}
+
+async function delegue(env, code) {
+  code = String(code || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+  if (code.length < 6) return null;
+  return env.DB.prepare('SELECT code, cls, name FROM delegues WHERE code = ?').bind(code).first();
+}
+
+async function annGet(url, env, h) {
+  const cls = url.searchParams.get('c') || '';
+  if (!CLASS_KEYS.has(cls)) return json({ items: [] }, 200, h);
+  const r = await env.DB.prepare('SELECT id, text, by, ts FROM ann WHERE cls = ? ORDER BY ts DESC LIMIT 20').bind(cls).all();
+  return json({ items: r.results || [] }, 200, Object.assign({ 'Cache-Control': 'no-store' }, h));
+}
+async function annPost(req, env, h) {
+  let b; try { b = await req.json(); } catch (e) { return json({ error: 'bad_request' }, 400, h); }
+  const d = await delegue(env, b.code);
+  if (!d) return json({ error: 'bad_code' }, 403, h);
+  if (b.del) {
+    await env.DB.prepare('DELETE FROM ann WHERE id = ? AND cls = ?').bind(Number(b.del) || 0, d.cls).run();
+    return json({ ok: true }, 200, h);
+  }
+  const text = String(b.text || '').trim().slice(0, 280);
+  if (!text) return json({ error: 'bad_request' }, 400, h);
+  if ((await bump(env, 'ann:' + d.code)) > 20) return json({ error: 'busy' }, 429, h);
+  await env.DB.prepare('INSERT INTO ann (cls, text, by, code, ts) VALUES (?, ?, ?, ?, ?)').bind(d.cls, text, d.name, d.code, Date.now()).run();
+  return json({ ok: true }, 200, h);
+}
+async function me(req, env, h) {
+  let b; try { b = await req.json(); } catch (e) { return json({ error: 'bad_request' }, 400, h); }
+  const ip = req.headers.get('CF-Connecting-IP') || '?';
+  if ((await count(env, 'try:' + ip)) >= 20) return json({ error: 'busy' }, 429, h);
+  const d = await delegue(env, b.code);
+  if (!d) { await bump(env, 'try:' + ip); return json({ error: 'bad_code' }, 403, h); }
+  const c = CLASSES.find(x => x[0] === d.cls);
+  return json({ cls: d.cls, label: c ? c[1] : d.cls, name: d.name }, 200, h);
+}
+
+function same(a, b) { a = String(a || ''); b = String(b || ''); if (!b || a.length !== b.length) return false; let r = 0; for (let i = 0; i < a.length; i++) r |= a.charCodeAt(i) ^ b.charCodeAt(i); return r === 0; }
+function newCode() { const A = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; const v = crypto.getRandomValues(new Uint8Array(8)); return Array.from(v, x => A[x % A.length]).join(''); }
+
+async function admin(req, env) {
+  let b; try { b = await req.json(); } catch (e) { return json({ error: 'bad_request' }, 400); }
+  const ip = req.headers.get('CF-Connecting-IP') || '?';
+  if ((await count(env, 'adm:' + ip)) >= 10) return json({ error: 'busy' }, 429);
+  if (!same(b.key, env.ADMIN_KEY)) { await bump(env, 'adm:' + ip); return json({ error: 'bad_key' }, 403); }
+  if (b.action === 'create') {
+    if (!CLASS_KEYS.has(b.cls)) return json({ error: 'bad_class' }, 400);
+    const code = newCode(), name = String(b.name || '').trim().slice(0, 60) || 'Délégué';
+    await env.DB.prepare('INSERT INTO delegues (code, cls, name, created) VALUES (?, ?, ?, ?)').bind(code, b.cls, name, Date.now()).run();
+    return json({ code });
+  }
+  if (b.action === 'revoke') { await env.DB.prepare('DELETE FROM delegues WHERE code = ?').bind(String(b.code || '')).run(); return json({ ok: true }); }
+  const [l, u] = await Promise.all([
+    env.DB.prepare('SELECT code, cls, name, created FROM delegues ORDER BY cls').all(),
+    env.DB.prepare("SELECT n FROM usage WHERE day = ? AND k = 'all'").bind(today()).first()
+  ]);
+  return json({ items: l.results || [], today: u ? u.n : 0 });
+}
+
+const ADMIN_HTML = `<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Campus · délégués</title>
+<style>body{font-family:system-ui,sans-serif;max-width:720px;margin:0 auto;padding:16px;color:#16201B;background:#F6F7F4}h1{color:#0F6B4F;font-size:22px}label{display:block;font-weight:600;margin:12px 0 4px}input,select,button{font:inherit;min-height:44px;box-sizing:border-box}input,select{width:100%;padding:0 10px;border:1px solid #C9D2CC;border-radius:10px;background:#fff}button{padding:0 16px;border:none;border-radius:10px;background:#0F6B4F;color:#fff;font-weight:600;margin-top:12px}table{width:100%;border-collapse:collapse;margin-top:12px;background:#fff}td,th{border-bottom:1px solid #DDE3DE;padding:8px;text-align:left;font-size:14px}.code{font-family:monospace;font-size:16px;font-weight:700}.msg{margin-top:12px;padding:10px;border-radius:10px;background:#FFF4D6}.del{background:#B42318;min-height:36px;margin:0}</style></head><body>
+<h1>Campus · codes délégués</h1>
+<label for="k">Clé administrateur</label><input id="k" type="password" autocomplete="current-password">
+<button id="load">Afficher les codes</button>
+<h2>Nouveau délégué</h2>
+<label for="cls">Classe</label><select id="cls"></select>
+<label for="nm">Nom affiché sous les annonces</label><input id="nm" placeholder="ex. Délégué MSP 1, groupe A">
+<button id="add">Créer le code</button>
+<div id="msg" class="msg" hidden></div>
+<table><thead><tr><th>Code</th><th>Classe</th><th>Nom</th><th></th></tr></thead><tbody id="list"></tbody></table>
+<p id="usage"></p>
+<script>
+const C=${JSON.stringify(CLASSES)};const L=Object.fromEntries(C);const $=id=>document.getElementById(id);
+C.forEach(c=>{const o=document.createElement('option');o.value=c[0];o.textContent=c[1];$('cls').appendChild(o);});
+async function api(b){b.key=$('k').value;const r=await fetch('/admin/api',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)});return r.json();}
+function say(t){$('msg').hidden=false;$('msg').textContent=t;}
+async function load(){const d=await api({action:'list'});if(d.error){say(d.error==='bad_key'?'Clé incorrecte.':'Erreur : '+d.error);return;}
+$('list').innerHTML='';d.items.forEach(x=>{const tr=document.createElement('tr');[x.code,L[x.cls]||x.cls,x.name].forEach((v,i)=>{const td=document.createElement('td');td.textContent=v;if(!i)td.className='code';tr.appendChild(td);});
+const td=document.createElement('td');const b=document.createElement('button');b.className='del';b.textContent='Retirer';b.onclick=async()=>{if(confirm('Retirer le code '+x.code+' ?')){await api({action:'revoke',code:x.code});load();}};td.appendChild(b);tr.appendChild(td);$('list').appendChild(tr);});
+$('usage').textContent='Questions posées à l\\'assistant aujourd\\'hui (tous élèves) : '+d.today;}
+$('load').onclick=load;
+$('add').onclick=async()=>{const d=await api({action:'create',cls:$('cls').value,name:$('nm').value});if(d.code){say('Code créé : '+d.code+' (à envoyer au délégué en privé).');load();}else say(d.error==='bad_key'?'Clé incorrecte.':'Erreur : '+d.error);};
+</script></body></html>`;
+
+export default {
+  async fetch(req, env) {
+    const url = new URL(req.url);
+    const h = cors(req, env);
+    if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: h });
+    try {
+      if (!env.DB) return json({ error: 'no_db' }, 500, h);
+      await init(env);
+      const api = ['/ask', '/ann', '/me'].includes(url.pathname);
+      if (api && req.method === 'POST' && h['Access-Control-Allow-Origin'] === 'null') return json({ error: 'origin' }, 403, h);
+      if (url.pathname === '/ask' && req.method === 'POST') return await ask(req, env, h);
+      if (url.pathname === '/ann' && req.method === 'GET') return await annGet(url, env, h);
+      if (url.pathname === '/ann' && req.method === 'POST') return await annPost(req, env, h);
+      if (url.pathname === '/me' && req.method === 'POST') return await me(req, env, h);
+      if (url.pathname === '/admin' && req.method === 'GET') return new Response(ADMIN_HTML, { headers: { 'Content-Type': 'text/html; charset=utf-8', 'X-Frame-Options': 'DENY', 'Cache-Control': 'no-store' } });
+      if (url.pathname === '/admin/api' && req.method === 'POST') return await admin(req, env);
+      if (url.pathname === '/') return json({ ok: true, service: 'campus' }, 200, h);
+      return json({ error: 'not_found' }, 404, h);
+    } catch (e) {
+      console.log('error', e && e.message);
+      return json({ error: 'server' }, 500, h);
+    }
+  }
+};
