@@ -39,7 +39,7 @@ async function init(env) {
 
 function cors(req, env) {
   const o = req.headers.get('Origin') || '';
-  const ok = (env.ALLOWED_ORIGINS || DEFAULT_ORIGINS).split(',').map(s => s.trim()).includes(o);
+  const ok = (env.ALLOWED_ORIGINS || DEFAULT_ORIGINS).split(',').map(s => s.trim()).includes(o) || /^https:\/\/([a-z0-9-]+\.)?campus-app(-[a-z0-9]+)?\.pages\.dev$/.test(o);
   return { 'Access-Control-Allow-Origin': ok ? o : 'null', 'Access-Control-Allow-Methods': 'GET, POST, OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type', 'Vary': 'Origin' };
 }
 const json = (data, status, h) => new Response(JSON.stringify(data), { status: status || 200, headers: Object.assign({ 'Content-Type': 'application/json; charset=utf-8' }, h || {}) });
