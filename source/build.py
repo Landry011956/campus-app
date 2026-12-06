@@ -117,6 +117,8 @@ index=f"""<!doctype html>
 </html>
 """
 open(OUT+'/index.html','w',encoding='utf-8').write(index)
+if os.path.isdir('/mnt/project-files/campus/kappa/site/kappa'):
+    shutil.rmtree(OUT+'/kappa',ignore_errors=True); shutil.copytree('/mnt/project-files/campus/kappa/site/kappa',OUT+'/kappa')
 files=['./','./index.html','./config.js','./katex/katex.min.css','./katex/katex.min.js','./katex/auto-render.min.js','./preact.min.js','./runtime.js','./app.js','./boot.js','./manifest.webmanifest','./icon-192.png','./icon-512.png']+['./img/%s.svg'%n for n in BLOBS.values()]
 import hashlib
 _h=hashlib.sha1(b''.join(open(OUT+'/'+f,'rb').read() for f in ['index.html','app.js','runtime.js','boot.js','config.js'] if os.path.exists(OUT+'/'+f))).hexdigest()[:10]
