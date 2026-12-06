@@ -71,6 +71,7 @@ Component.prototype.componentDidMount=function(){
  if(dm)dm.call(this);
 };
 Component.prototype.componentDidUpdate=function(){
+ try{if(this.__scr!==this.state.screen){this.__scr=this.state.screen;var mm=document.querySelector('.app-main');if(mm)mm.scrollTop=0;}}catch(e){}
  try{var o={day:new Date().toDateString(),started:(this.state.screen!=='onboarding'&&this.state.screen!=='intro')||!!(JSON.parse(localStorage.getItem(KEY)||'{}').started)};KEEP.forEach(function(k){o[k]=this.state[k];},this);localStorage.setItem(KEY,JSON.stringify(o));}catch(e){}
  try{var S=this.state;localStorage.setItem(AK,JSON.stringify({tok:S.authTok||'',name:S.authName||'',phone:S.authPhone||''}));if(API&&S.authTok&&['account','intro','onboarding'].indexOf(S.screen)<0){var d={};KEEP.forEach(function(k){if(S[k]!==undefined)d[k]=S[k];});if(d.chat)d.chat=d.chat.slice(-4);var js=JSON.stringify(d);if(js!==lastSync){lastSync=js;clearTimeout(syncT);var c=this,tok=S.authTok;syncT=setTimeout(function(){syncNow(c,{token:tok,data:d});},4000);}}}catch(e){}
  if(du)du.apply(this,arguments);
