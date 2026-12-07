@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 200" width="360" height="200" font-family="Times New Roman,serif" font-size="13">
+
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10z" fill="#16201B"/></marker></defs>
+<line x1="40" y1="40" x2="189.1" y2="40" stroke="#0F6B4F" stroke-width="2" marker-end="url(#ar)"/>
+<line x1="189.1" y1="40" x2="189.1" y2="253.0" stroke="#B42318" stroke-width="2" marker-end="url(#ar)"/>
+<line x1="40" y1="40" x2="189.1" y2="253.0" stroke="#16201B" stroke-width="2" marker-end="url(#ar)"/>
+<line x1="189.1" y1="40" x2="249.1" y2="40" stroke="#16201B" stroke-dasharray="4 3"/><text x="253.1" y="44">axe de i</text>
+<text x="114.6" y="32" text-anchor="middle" fill="#0F6B4F">U<tspan baseline-shift="sub" font-size="9">R</tspan> = RI</text>
+<text x="197.1" y="146.5" fill="#B42318">U<tspan baseline-shift="sub" font-size="9">C</tspan> = I/(Cω)</text>
+<text x="74.6" y="166.5">U<tspan baseline-shift="sub" font-size="9">RC</tspan></text>
+<path d="M85,40 A45,45 0 0 1 65.8,76.9" fill="none" stroke="#16201B"/><text x="92" y="70">φ</text>
+</svg>
