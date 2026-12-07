@@ -24,10 +24,13 @@ assert anchor in body
 body=body.replace(anchor, anchor+'<div style="background: #FFF4D6; color: #6B4800; border-radius: 10px; padding: 8px 12px; font-size: 12px; line-height: 1.4">{{ t.testBanner }}</div>\n',1)
 sa=s.index('data-dc-script'); sa=s.index('>',sa)+1; sb=s.index('</script>',sa)
 logic=s[sa:sb]
-TEXD='/mnt/project-files/campus/kappa/tex'
+TEXD='/mnt/project-files/campus/sujets/tex'
 KT=sorted(f[:-3] for f in os.listdir(TEXD) if f.endswith('.md')) if os.path.isdir(TEXD) else []
-assert 'const KTEX = [];' in logic
-logic=logic.replace('const KTEX = [];','const KTEX = '+json.dumps(KT)+';',1)
+UEMAP={'alg':'STI 1071','ana':'STI 1081','em':'STI 1031','meca':'STI 1041','chim':'STI 1051','info':'STI 1021','tp':'STI 1061','ang':'Communication I','ecm':'E.C.M.'}
+SPDF='/tmp/sujets-pdf'
+shutil.rmtree(SPDF,ignore_errors=True); os.makedirs(SPDF)
+SUJ={}
+assert 'const SUJETS = {};' in logic
 shutil.copy('/tmp/mj/node_modules/preact/dist/preact.min.umd.js', OUT+'/preact.min.js')
 KX='/tmp/mj/node_modules/katex/dist'
 os.makedirs(OUT+'/katex/fonts')
@@ -131,14 +134,25 @@ index=f"""<!doctype html>
 </html>
 """
 open(OUT+'/index.html','w',encoding='utf-8').write(index)
-if os.path.isdir('/mnt/project-files/campus/kappa/site/kappa'):
-    shutil.rmtree(OUT+'/kappa',ignore_errors=True); shutil.copytree('/mnt/project-files/campus/kappa/site/kappa',OUT+'/kappa')
 if KT:
-    os.makedirs(OUT+'/kappa/tex',exist_ok=True)
-    for k in KT: shutil.copy(TEXD+'/'+k+'.md',OUT+'/kappa/tex/'+k+'.md')
+    import subprocess
+    os.makedirs(OUT+'/sujets',exist_ok=True)
+    for k in KT:
+        src=open(TEXD+'/'+k+'.md',encoding='utf-8').read()
+        src=re.sub(r'(?m)^source:.*\n','',src)
+        assert 'KAPPA' not in src and 'COPA' not in src, k
+        open(SPDF+'/'+k+'.md','w',encoding='utf-8').write(src)
+        open(OUT+'/sujets/'+k+'.md','w',encoding='utf-8').write(src)
+    subprocess.run(['node','/home/user/campus-build/mkpdf.js',SPDF,OUT+'/sujets',OUT+'/katex'],check=True)
+    for k in KT:
+        pre=k.split('-')[0]; ses=k[len(pre)+1:]
+        SUJ.setdefault(UEMAP[pre],[]).append({'id':k,'ses':ses,'kb':max(1,os.path.getsize(OUT+'/sujets/'+k+'.pdf')//1024)})
+    aj=open(OUT+'/app.js',encoding='utf-8').read()
+    assert 'const SUJETS = {};' in aj
+    open(OUT+'/app.js','w',encoding='utf-8').write(aj.replace('const SUJETS = {};','const SUJETS = '+json.dumps(SUJ,ensure_ascii=False)+';',1))
 files=['./','./index.html','./config.js','./katex/katex.min.css','./katex/katex.min.js','./katex/auto-render.min.js','./preact.min.js','./runtime.js','./app.js','./boot.js','./manifest.webmanifest','./icon-192.png','./icon-512.png']+['./img/%s.svg'%n for n in BLOBS.values()]
 import hashlib
-_h=hashlib.sha1(b''.join(open(OUT+'/'+f,'rb').read() for f in ['index.html','app.js','runtime.js','boot.js','config.js']+['kappa/tex/'+k+'.md' for k in KT] if os.path.exists(OUT+'/'+f))).hexdigest()[:10]
+_h=hashlib.sha1(b''.join(open(OUT+'/'+f,'rb').read() for f in ['index.html','app.js','runtime.js','boot.js','config.js']+['sujets/'+k+'.md' for k in KT] if os.path.exists(OUT+'/'+f))).hexdigest()[:10]
 sw="""const C='campus-'+%s;const F=%s;
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(F)).then(()=>self.skipWaiting()));});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));});
