@@ -133,6 +133,10 @@ if KT:
     os.makedirs(OUT+'/sujets',exist_ok=True)
     for k in KT:
         src=open(TEXD+'/'+k+'.md',encoding='utf-8').read()
+        if k.endswith('.en'):
+            _fr=open(TEXD+'/'+k[:-3]+'.md',encoding='utf-8').read().split('\n')
+            src=re.sub(r'(?m)^@@ (\d+)(?:-(\d+))?((?: /[^/\n]*/[^/\n]*/)*)$',lambda m:(lambda t:[t:=t.replace(a,b) for a,b in re.findall(r' /([^/\n]*)/([^/\n]*)/',m.group(3))] and t or t)('\n'.join(_fr[int(m.group(1))-1:int(m.group(2) or m.group(1))])),src)
+            assert '@@' not in src, k
         src=re.sub(r'(?m)^source:.*\n','',src)
         assert 'KAPPA' not in src and 'COPA' not in src, k
         open(SPDF+'/'+k+'.md','w',encoding='utf-8').write(src)
@@ -140,11 +144,15 @@ if KT:
     if os.path.isdir(TEXD+'/fig'):
         shutil.copytree(TEXD+'/fig',OUT+'/sujets/fig',dirs_exist_ok=True); shutil.copytree(TEXD+'/fig',SPDF+'/fig',dirs_exist_ok=True)
     subprocess.run(['node','/home/user/campus-build/mkpdf.js',SPDF,OUT+'/sujets',OUT+'/katex'],check=True)
+    def _fm(k):
+        t=open(SPDF+'/'+k+'.md',encoding='utf-8').read().split('---')[1].strip().split('\n')
+        return {l.split(':',1)[0].strip():l.split(':',1)[1].strip() for l in t if ':' in l}
     for k in KT:
+        if k.endswith('.en'): continue
         src=open(SPDF+'/'+k+'.md',encoding='utf-8').read()
         fm=dict(l.split(':',1) for l in src.split('---')[1].strip().split('\n'))
         fm={a.strip():b.strip() for a,b in fm.items()}
-        SUJ.append({'id':k,'ue':fm['ue'],'matiere':fm['matiere'],'type':fm['type'],'annee':fm['annee'],'kbS':max(1,os.path.getsize(OUT+'/sujets/'+k+'-sujet.pdf')//1024),'kbC':max(1,os.path.getsize(OUT+'/sujets/'+k+'-corrige.pdf')//1024)})
+        SUJ.append({'id':k,'ue':fm['ue'],'matiere':fm['matiere'],'type':fm['type'],'annee':fm['annee'],'kbS':max(1,os.path.getsize(OUT+'/sujets/'+k+'-sujet.pdf')//1024),'kbC':max(1,os.path.getsize(OUT+'/sujets/'+k+'-corrige.pdf')//1024),**({'en':1,'matiereEn':_fm(k+'.en').get('matiere','')} if k+'.en' in KT else {})})
     aj=open(OUT+'/app.js',encoding='utf-8').read()
     assert 'const SUJETS = [];' in aj
     open(OUT+'/app.js','w',encoding='utf-8').write(aj.replace('const SUJETS = [];','const SUJETS = '+json.dumps(SUJ,ensure_ascii=False)+';',1))
