@@ -6,6 +6,8 @@ filiere: MSP · Niveau 1
 type: cc
 annee: 2025-2026
 duree: 2 h 30
+citation: Ce que je ne peux pas créer, je ne le comprends pas.
+auteur: Richard Feynman (1988)
 ---
 
 # Sujet

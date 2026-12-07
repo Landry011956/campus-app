@@ -6,6 +6,8 @@ filiere: MSP · Niveau 1
 type: rat
 annee: 2025-2026
 duree: 3 h
+citation: Si j'ai vu plus loin, c'est en me tenant sur les épaules de géants.
+auteur: Isaac Newton, lettre à Robert Hooke (1675)
 ---
 
 # Sujet

@@ -7,6 +7,8 @@ type: cc
 annee: 2025-2026
 duree: 3 h
 examinateur: Pr Bouetou Bouetou T.
+citation: Les mathématiques pures sont, à leur manière, la poésie des idées logiques.
+auteur: Albert Einstein, hommage à Emmy Noether (1935)
 ---
 
 # Sujet
@@ -60,7 +62,6 @@ iii. Il existe un élément $e$ de $E$ tel que $ee = e$.
 $$\begin{array}{c|ccc} \cdot & e & x & y \\ \hline e & e & y & x \\ x & y & x & e \\ y & x & e & y \end{array}$$
 Montrer que cette loi vérifie les axiomes i), ii) et iii) et qu'elle n'est pas associative. *(1,5 pt)*
 
-*Avoir un diplôme d'ingénieur est une chose, mais l'être en est une autre : alors soyez-le.*
 
 # Corrigé
 

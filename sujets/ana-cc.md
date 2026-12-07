@@ -8,6 +8,8 @@ annee: 2025-2026
 date: 6 décembre 2025
 duree: 3 h
 examinateur: Pr E. Takou
+citation: Diviser chacune des difficultés que j'examinerais en autant de parcelles qu'il se pourrait et qu'il serait requis pour les mieux résoudre.
+auteur: René Descartes, Discours de la méthode (1637)
 ---
 
 # Sujet
@@ -53,7 +55,6 @@ examinateur: Pr E. Takou
    (a) 0 est-il un point adhérent à $A$ ? Justifier votre réponse.
    (b) $\frac12$ est-il un point intérieur à $A$ ? Justifier votre réponse.
 
-**NB :** L'important n'est pas de tout faire, mais de bien faire tout ce que l'on peut faire.
 
 # Corrigé
 

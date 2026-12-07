@@ -7,6 +7,8 @@ type: rat
 annee: 2025-2026
 duree: 3 h
 examinateur: Pr E. Takou
+citation: Ce que l'on conçoit bien s'énonce clairement, et les mots pour le dire arrivent aisément.
+auteur: Nicolas Boileau, L'Art poétique (1674)
 ---
 
 # Sujet
@@ -54,7 +56,7 @@ $$f(x) = \left(1 + \frac1x\right)^{x}, \qquad g(x) = \left(1 + \frac1x\right)^{x
    (c) Quand dit-on qu'un réel $a$ est un point d'accumulation de $X$ ? un point adhérent de $X$ ?
    (d) Par un choix judicieux de $X$, montrer que les notions de point adhérent et de point d'accumulation sont différentes.
 
-**NB :** Il sera tenu compte de la qualité de la rédaction. D'autre part, l'essentiel n'est pas de tout faire, mais de bien faire tout ce que l'on peut faire.
+**NB :** Il sera tenu compte de la qualité de la rédaction.
 
 # Corrigé
 

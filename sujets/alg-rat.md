@@ -8,6 +8,8 @@ annee: 2025-2026
 date: Février 2026
 duree: 3 h
 examinateur: Pr Bouetou Bouetou T.
+citation: Ce n'est pas parce que les choses sont difficiles que nous n'osons pas, c'est parce que nous n'osons pas qu'elles sont difficiles.
+auteur: Sénèque, Lettres à Lucilius
 ---
 
 # Sujet
@@ -56,7 +58,6 @@ Pour $x \in G$, on note $Cl_{\mathcal{R}}(x)$ la classe d'équivalence de $x$ mo
    a) Montrer que $\mathcal{R}_H$ est une relation d'équivalence dans $G$ compatible à gauche avec la loi de $G$. *(1,5 pt)*
    b) Montrer que $H = Cl_{\mathcal{R}_H}(e)$. *(1,5 pt)*
 
-*Avoir un diplôme d'ingénieur est une chose, mais l'être en est une autre : alors soyez-le.*
 
 # Corrigé
 

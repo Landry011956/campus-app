@@ -8,6 +8,8 @@ annee: 2025-2026
 date: 19 décembre 2025
 duree: 3 h
 examinateur: Pr E. Takou
+citation: Dans les champs de l'observation, le hasard ne favorise que les esprits préparés.
+auteur: Louis Pasteur (1854)
 ---
 
 # Sujet
@@ -53,7 +55,6 @@ Donner un exemple dans chacune des situations suivantes :
    (a) 0 est-il un point d'accumulation de $A$ ? Justifier votre réponse.
    (b) $\frac12$ est-il un point d'accumulation de $A$ ? Justifier votre réponse.
 
-**NB :** L'important n'est pas de tout faire, mais de bien faire tout ce que l'on peut faire.
 
 # Corrigé
 

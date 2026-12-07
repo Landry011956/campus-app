@@ -8,6 +8,8 @@ annee: 2025-2026
 date: Janvier 2026
 duree: 3 h
 examinateur: Pr Bouetou Bouetou T.
+citation: C'est par la logique qu'on démontre, c'est par l'intuition qu'on invente.
+auteur: Henri Poincaré, Science et méthode (1908)
 ---
 
 # Sujet
@@ -64,7 +66,6 @@ ii. il existe une application $\phi : G \times E \to E$ vérifiant :
 3. On désigne par $G_E$ le groupe des permutations de $E$ (la loi de $G_E$ est la composition des applications). Soit $\psi : G \to G_E$, $\psi(a) = \theta_a$. Montrer que $\psi$ est un homomorphisme de groupes. Caractérisez le noyau de $\psi$. *(1,5 pt)*
 4. Soit $N = \{a \in G \mid \phi(a, x) = x \ \ \forall x \in E\}$, où $E$ désigne le $G$-ensemble des questions 2) et 3). Montrez que $N$ est un sous-groupe distingué de $G$. *(0,5 pt)*
 
-*Avoir un diplôme d'ingénieur est une chose, mais l'être en est une autre : alors soyez-le.*
 
 # Corrigé
 

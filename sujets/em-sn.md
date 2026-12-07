@@ -6,6 +6,8 @@ filiere: MSP · Niveau 1
 type: sn
 annee: 2025-2026
 duree: 3 h
+citation: L'imagination est plus importante que le savoir.
+auteur: Albert Einstein (1929)
 ---
 
 # Sujet

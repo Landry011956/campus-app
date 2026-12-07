@@ -7,6 +7,8 @@ type: sn
 annee: 2025-2026
 duree: 3 h
 examinateur: Pr E. Takou
+citation: Pauca sed matura (Peu, mais mûr).
+auteur: Carl Friedrich Gauss, sa devise
 ---
 
 # Sujet
@@ -59,7 +61,7 @@ $$A = [1, 2] \cap \mathbb{Q}, \qquad B = [1, 2[ \,\cap\, \mathbb{Q}, \qquad C = 
    (b) Quand dit-on qu'un élément $x \in \Omega$ est un point intérieur à $\Omega$ ?
    (c) Soit $\mathbb{Q}$ l'ensemble des nombres rationnels. Déterminer, en vous justifiant, l'intérieur $\mathring{\mathbb{Q}}$, l'adhérence $\overline{\mathbb{Q}}$ de $\mathbb{Q}$ et la frontière $\mathrm{Fr}(\mathbb{Q})$ de $\mathbb{Q}$.
 
-**NB :** Il sera tenu compte de la qualité de la rédaction. D'autre part, l'essentiel n'est pas de tout faire, mais de bien faire tout ce que l'on peut faire.
+**NB :** Il sera tenu compte de la qualité de la rédaction.
 
 # Corrigé
 
