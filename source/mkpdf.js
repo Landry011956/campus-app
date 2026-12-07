@@ -7,7 +7,7 @@ for(const f of fs.readdirSync(texd).filter(f=>f.endsWith('.md')).sort()){
  const id=f.slice(0,-3);const src=fs.readFileSync(path.join(texd,f),'utf8');
  for(const part of ['sujet','corrige']){
  const html=`<!doctype html><html lang="fr"><head><meta charset="utf-8"><link rel="stylesheet" href="file://${kx}/katex.min.css"><script src="file://${kx}/katex.min.js"></script><script src="file://${kx}/auto-render.min.js"></script>
-<style>body{margin:0;font-size:11.5pt;line-height:1.5}.wm{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%) rotate(-35deg);font:700 82pt Arial,sans-serif;color:rgba(15,107,79,.075);white-space:nowrap;pointer-events:none}</style><script>${lib}</script></head><body><div class="wm">Campus MLF</div><div class="kd" id="d"></div>
+<style>body{margin:0;font-size:11.5pt;line-height:1.5}.wm{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%) rotate(-35deg);font:700 82pt Arial,sans-serif;color:rgba(15,107,79,.075);white-space:nowrap;pointer-events:none}</style><script>var KD_BASE=${JSON.stringify('file://'+path.resolve(texd)+'/')};${lib}</script></head><body><div class="wm">Campus MLF</div><div class="kd" id="d"></div>
 <script>document.head.insertAdjacentHTML('beforeend','<style>'+KD_CSS+'</style>');var r=mdSplit(${JSON.stringify(src)});var part=${JSON.stringify(part)};
 document.getElementById('d').innerHTML=mdHeader(r.meta,part)+mdBody(part==='sujet'?r.sujet:r.corrige)+mdFoot(r.meta,part);
 renderMathInElement(document.getElementById('d'),{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false});</script></body></html>`;

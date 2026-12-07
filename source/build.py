@@ -137,6 +137,8 @@ if KT:
         assert 'KAPPA' not in src and 'COPA' not in src, k
         open(SPDF+'/'+k+'.md','w',encoding='utf-8').write(src)
         open(OUT+'/sujets/'+k+'.md','w',encoding='utf-8').write(src)
+    if os.path.isdir(TEXD+'/fig'):
+        shutil.copytree(TEXD+'/fig',OUT+'/sujets/fig',dirs_exist_ok=True); shutil.copytree(TEXD+'/fig',SPDF+'/fig',dirs_exist_ok=True)
     subprocess.run(['node','/home/user/campus-build/mkpdf.js',SPDF,OUT+'/sujets',OUT+'/katex'],check=True)
     for k in KT:
         src=open(SPDF+'/'+k+'.md',encoding='utf-8').read()
