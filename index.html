@@ -217,6 +217,16 @@ a{color:#0F6B4F}a:hover{color:#0B5A41}
 <sc-if value="{{ noTrends }}" hint-placeholder-val="{{ false }}"><div style="font-size: 13px; color: #4A5A51">{{ t.trendSoon }}</div></sc-if>
 </section></sc-if>
 <div class="no-print" role="tablist" style="display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; -webkit-overflow-scrolling: touch"><sc-for list="{{ subjTabs }}" as="tb" hint-placeholder-count="5"><button role="tab" aria-selected="{{ tb.on }}" onClick="{{ tb.go }}" style="{{ tb.style }}">{{ tb.label }}</button></sc-for></div>
+<sc-if value="{{ isUtiles }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 10px">
+<p style="margin: 0; font-size: 13px; color: #3B4A42; line-height: 1.45">{{ t.utilesIntro }}</p>
+<sc-if value="{{ noUtiles }}" hint-placeholder-val="{{ false }}"><div style="background: #FFFFFF; border: 1px dashed #C9D2CC; border-radius: 12px; padding: 16px; font-size: 14px; color: #3B4A42">{{ t.utilesEmpty }}</div></sc-if>
+<sc-for list="{{ utiles }}" as="u" hint-placeholder-count="3">
+<sc-if value="{{ u.isLink }}" hint-placeholder-val="{{ true }}"><a href="{{ u.url }}" target="_blank" rel="noopener" style="display: flex; align-items: center; gap: 12px; text-decoration: none; color: #16201B; min-height: 60px; padding: 12px 14px; background: #FFFFFF; border: 1px solid #DDE3DE; border-radius: 12px"><span style="flex: 1; min-width: 0"><span style="display: block; font-weight: 600; font-size: 14px">{{ u.title }}</span><span style="display: block; font-size: 12px; color: #0F6B4F; margin-top: 2px">{{ u.by }}</span><span style="display: block; font-size: 12px; color: #4A5A51; margin-top: 3px; line-height: 1.4">{{ u.desc }}</span></span><span style="color: #0F6B4F; font-size: 16px">↗</span></a></sc-if>
+<sc-if value="{{ u.isLib }}" hint-placeholder-val="{{ false }}"><div style="display: flex; align-items: center; gap: 12px; color: #16201B; min-height: 60px; padding: 12px 14px; background: #FFFFFF; border: 1px solid #DDE3DE; border-radius: 12px"><span style="flex: 1; min-width: 0"><span style="display: block; font-weight: 600; font-size: 14px">{{ u.title }}</span><span style="display: block; font-size: 12px; color: #0F6B4F; margin-top: 2px">{{ u.by }}</span><span style="display: block; font-size: 12px; color: #4A5A51; margin-top: 3px; line-height: 1.4">{{ u.desc }}</span></span><span style="flex: none; font-size: 11px; font-weight: 600; color: #7A5A00; background: #FFF4D6; border-radius: 20px; padding: 3px 9px">{{ t.atLib }}</span></div></sc-if>
+</sc-for>
+</div>
+</sc-if>
 <sc-if value="{{ isPlus }}" hint-placeholder-val="{{ false }}">
 <div style="display: flex; flex-direction: column; gap: 10px">
 <p style="margin: 0; font-size: 13px; color: #3B4A42; line-height: 1.45">{{ t.plusIntro }}</p>
