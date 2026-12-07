@@ -77,7 +77,7 @@ $$V(x, y) = -(\alpha\varepsilon_0 - R\lambda)\,x - y .$$
 
 **6.** $\mathrm{div}\,\vec E = \dfrac{\rho}{\varepsilon_0}$.
 
-**7.** Le nombre de lignes est proportionnel à la charge : $q_2 = -2q$ reçoit 10 lignes, donc $q_1 = q$ en émet 5. Les 5 lignes de $q_1$ partent vers $q_2$ ; les 5 autres lignes qui arrivent sur $q_2$ viennent de l'infini. *Schéma : les lignes sortent radialement de $ ; la moitié des lignes qui arrivent sur $ partent de $, les autres arrivent de loin, et elles sont deux fois plus serrées autour de $.*
+**7.** Le nombre de lignes est proportionnel à la charge : $q_2 = -2q$ reçoit 10 lignes, donc $q_1 = q$ en émet 5. Les 5 lignes de $q_1$ partent vers $q_2$ ; les 5 autres lignes qui arrivent sur $q_2$ viennent de l'infini. *Schéma : les lignes sortent radialement de $q_1$ ; la moitié des lignes qui arrivent sur $q_2$ partent de $q_1$, les autres arrivent de loin, et elles sont deux fois plus serrées autour de $q_2$.*
 
 **8.** Avec $O$ milieu de $[AB]$, $\vec p = Q\,\overrightarrow{BA}$ (de $-Q$ vers $+Q$), $p = QD$, et $M$ repéré par $r = OM \gg D$ et $\theta = (\vec p, \overrightarrow{OM})$ :
 $$V(M) = \frac{k\,p\cos\theta}{r^2} = \frac{k\,\vec p\cdot\vec u_r}{r^2} = \frac{\vec p\cdot\overrightarrow{OM}}{4\pi\varepsilon_0\,r^3}.$$
