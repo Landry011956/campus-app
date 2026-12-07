@@ -152,7 +152,7 @@ if KT:
         src=open(SPDF+'/'+k+'.md',encoding='utf-8').read()
         fm=dict(l.split(':',1) for l in src.split('---')[1].strip().split('\n'))
         fm={a.strip():b.strip() for a,b in fm.items()}
-        SUJ.append({'id':k,'ue':fm['ue'],'matiere':fm['matiere'],'type':fm['type'],'annee':fm['annee'],'kbS':max(1,os.path.getsize(OUT+'/sujets/'+k+'-sujet.pdf')//1024),'kbC':max(1,os.path.getsize(OUT+'/sujets/'+k+'-corrige.pdf')//1024),**({'en':1,'matiereEn':_fm(k+'.en').get('matiere','')} if k+'.en' in KT else {})})
+        SUJ.append({'id':k,'ue':fm['ue'],'matiere':fm['matiere'],'type':fm['type'],'annee':fm['annee'],'kbS':max(1,os.path.getsize(OUT+'/sujets/'+k+'-sujet.pdf')//1024),**({'kbC':max(1,os.path.getsize(OUT+'/sujets/'+k+'-corrige.pdf')//1024)} if os.path.exists(OUT+'/sujets/'+k+'-corrige.pdf') else {'nc':1}),**({k2:fm[k2] for k2 in ('num','titre') if k2 in fm}),**({'en':1,'matiereEn':_fm(k+'.en').get('matiere',''),'titreEn':_fm(k+'.en').get('titre','')} if k+'.en' in KT else {})})
     aj=open(OUT+'/app.js',encoding='utf-8').read()
     assert 'const SUJETS = [];' in aj
     open(OUT+'/app.js','w',encoding='utf-8').write(aj.replace('const SUJETS = [];','const SUJETS = '+json.dumps(SUJ,ensure_ascii=False)+';',1))
