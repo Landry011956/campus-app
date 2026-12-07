@@ -15,7 +15,7 @@ renderMathInElement(document.getElementById('d'),{delimiters:[{left:'$$',right:'
  await p.goto('file://'+tmp);await p.evaluate(()=>document.fonts.ready);await p.waitForTimeout(150);
  const err=await p.locator('.katex-error').count();bad+=err;
  const out=path.join(outd,id+'-'+part+'.pdf');
- await p.pdf({path:out,format:'A4',printBackground:true,displayHeaderFooter:true,headerTemplate:'<span></span>',footerTemplate:'<div style="font-size:8px;width:100%;text-align:center;color:#777;font-family:sans-serif">Campus · page <span class="pageNumber"></span>/<span class="totalPages"></span></div>',margin:{top:'15mm',bottom:'17mm',left:'17mm',right:'17mm'}});
+ await p.pdf({path:out,format:'A4',printBackground:true,displayHeaderFooter:true,headerTemplate:'<span></span>',footerTemplate:'<div style="font-size:8px;width:100%;text-align:center;color:#777;font-family:sans-serif">Campus MLF · page <span class="pageNumber"></span>/<span class="totalPages"></span></div>',margin:{top:'15mm',bottom:'17mm',left:'17mm',right:'17mm'}});
  console.log(id,part,'errors',err,fs.statSync(out).size);
  }}
 await b.close();if(bad)process.exit(2);})();

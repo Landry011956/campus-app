@@ -104,7 +104,7 @@ index=f"""<!doctype html>
 <meta charset="utf-8">
 <script>try{{if(!/[?&]app=1/.test(location.search)&&!localStorage.getItem('campus-test-v1')&&!localStorage.getItem('campus-auth'))location.replace('decouvrir/');}}catch(e){{}}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Campus (version test)</title>
+<title>Campus MLF (version test)</title>
 <meta name="description" content="Cours, TD et anciens sujets corrigés pour les étudiants camerounais. Version test.">
 <meta name="theme-color" content="#0F6B4F">
 <link rel="manifest" href="./manifest.webmanifest">
@@ -155,7 +155,7 @@ self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.
 self.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;const u=new URL(e.request.url);const core=u.origin===self.location.origin&&(e.request.mode==='navigate'||/\/(index\.html|app\.js|runtime\.js|boot\.js|config\.js)?$/.test(u.pathname));if(core){e.respondWith(new Promise(res=>{let done=false;const fb=()=>caches.match(e.request).then(r=>r||caches.match('./index.html')).then(r=>{if(!done&&r){done=true;res(r);}});const t=setTimeout(fb,4000);fetch(e.request,{cache:'no-cache'}).then(r=>{clearTimeout(t);if(r.ok){const cp=r.clone();caches.open(C).then(c=>c.put(e.request,cp));}if(!done){done=true;res(r);}}).catch(()=>{clearTimeout(t);fb();});}));return;}e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request).then(res=>{if(res.ok&&(e.request.url.startsWith(self.location.origin)||e.request.url.includes('fonts.g'))){const cp=res.clone();caches.open(C).then(c=>c.put(e.request,cp));}return res;}).catch(()=>caches.match('./index.html'))));});
 """%(json.dumps(_h),json.dumps(files))
 open(OUT+'/sw.js','w').write(sw)
-man={"name":"Campus (version test)","short_name":"Campus","start_url":"./?app=1","scope":"./","display":"standalone","background_color":"#F6F7F4","theme_color":"#0F6B4F","lang":"fr","icons":[{"src":"./icon-192.png","sizes":"192x192","type":"image/png"},{"src":"./icon-512.png","sizes":"512x512","type":"image/png","purpose":"any maskable"}]}
+man={"name":"Campus MLF (version test)","short_name":"Campus MLF","start_url":"./?app=1","scope":"./","display":"standalone","background_color":"#F6F7F4","theme_color":"#0F6B4F","lang":"fr","icons":[{"src":"./icon-192.png","sizes":"192x192","type":"image/png"},{"src":"./icon-512.png","sizes":"512x512","type":"image/png","purpose":"any maskable"}]}
 open(OUT+'/manifest.webmanifest','w').write(json.dumps(man,ensure_ascii=False))
 from PIL import Image, ImageDraw, ImageFont
 for sz in (192,512):

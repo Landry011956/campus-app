@@ -1,4 +1,4 @@
-# Campus (version test)
+# Campus MLF (version test)
 
 Application web (PWA) pour les étudiants de Yaoundé I, ENSPY, ENS Yaoundé et Douala : cours, TD, anciens sujets corrigés, emploi du temps, planning.
 
