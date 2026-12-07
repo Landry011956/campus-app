@@ -111,7 +111,7 @@ $$\underline H = \frac{1/(jC\omega)}{R + 1/(jC\omega)} = \frac{1}{1 + jRC\omega}
 - **Continu** ($\omega = 0$) : $\underline H = 1$, la composante continue 2 V passe intégralement.
 - **100 Hz** ($x \approx 0{,}063$) : $|\underline H| \approx 0{,}998$ et $\varphi \approx -3{,}6°$.
 - **20 kHz** ($x \approx 12{,}6$) : $|\underline H| = \frac{1}{\sqrt{1 + 12{,}6^2}} \approx 0{,}079$ et $\varphi \approx -85{,}5°$.
-$$u_s(t) \approx 2 + 3{,}0\cos(2\pi \cdot 100\,t - 3{,}6°) + 0{,}079\cos(2\pi \cdot 20\,000\,t - 85{,}5°).$$
+$$\begin{aligned} u_s(t) \approx{}& 2 + 3{,}0\cos(2\pi \cdot 100\,t - 3{,}6°) \\ &+ 0{,}079\cos(2\pi \cdot 20\,000\,t - 85{,}5°).\end{aligned}$$
 Le filtre **élimine presque entièrement la composante haute fréquence** (parasite, bruit) et conserve le signal utile basse fréquence.
 
 ## Exercice 4

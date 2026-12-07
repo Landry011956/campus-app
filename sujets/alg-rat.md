@@ -103,7 +103,7 @@ On rappelle que $X \triangle Y = (X \setminus Y) \cup (Y \setminus X) = (X \cap 
 **Distributivité de $\cap$ par rapport à $\triangle$.** Soient $A, B, C \in \mathcal{P}(E)$. D'une part, par distributivité de $\cap$ sur $\cup$ :
 $$A \cap (B \triangle C) = A \cap \big[(B \cap C^c) \cup (C \cap B^c)\big] = (A \cap B \cap C^c) \cup (A \cap C \cap B^c).$$
 D'autre part, avec $(A \cap C)^c = A^c \cup C^c$ :
-$$(A \cap B) \triangle (A \cap C) = \big[(A \cap B) \cap (A^c \cup C^c)\big] \cup \big[(A \cap C) \cap (A^c \cup B^c)\big].$$
+$$\begin{aligned}(A \cap B) \triangle (A \cap C) &= \big[(A \cap B) \cap (A^c \cup C^c)\big] \\ &\quad \cup \big[(A \cap C) \cap (A^c \cup B^c)\big].\end{aligned}$$
 Comme $A \cap A^c = \emptyset$, il reste
 $$(A \cap B) \triangle (A \cap C) = (A \cap B \cap C^c) \cup (A \cap C \cap B^c) = A \cap (B \triangle C).$$
 La loi $\cap$ étant commutative, la distributivité à droite s'en déduit. Donc $\cap$ est distributive par rapport à $\triangle$.

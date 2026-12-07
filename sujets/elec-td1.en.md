@@ -112,7 +112,7 @@ $$\underline H = \frac{1/(jC\omega)}{R + 1/(jC\omega)} = \frac{1}{1 + jRC\omega}
 - **DC** ($\omega = 0$): $\underline H = 1$, the 2 V DC component passes entirely.
 - **100 Hz** ($x \approx 0.063$): $|\underline H| \approx 0.998$ and $\varphi \approx -3.6°$.
 - **20 kHz** ($x \approx 12.6$): $|\underline H| = \frac{1}{\sqrt{1 + 12.6^2}} \approx 0.079$ and $\varphi \approx -85.5°$.
-$$u_s(t) \approx 2 + 3.0\cos(2\pi \cdot 100\,t - 3.6°) + 0.079\cos(2\pi \cdot 20\,000\,t - 85.5°).$$
+$$\begin{aligned} u_s(t) \approx{}& 2 + 3.0\cos(2\pi \cdot 100\,t - 3.6°) \\ &+ 0.079\cos(2\pi \cdot 20\,000\,t - 85.5°).\end{aligned}$$
 The filter **almost entirely removes the high-frequency component** (interference, noise) and keeps the useful low-frequency signal.
 
 ## Exercise 4

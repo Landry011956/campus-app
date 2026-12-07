@@ -122,7 +122,16 @@ la droite passant par $O$ et $A$, privée du point $O$.
 ## Exercice 2
 
 **I.** Table de vérité (1 = vrai, 0 = faux) :
-$$\begin{array}{ccc|cc|c|c} p & q & r & (\neg p)\wedge q & \big((\neg p)\wedge q\big)\Rightarrow r & \neg(p\vee\neg q) & \neg(p\vee\neg q)\wedge(r\Rightarrow p) \\ \hline 1&1&1&0&1&0&0 \\ 1&1&0&0&1&0&0 \\ 1&0&1&0&1&0&0 \\ 1&0&0&0&1&0&0 \\ 0&1&1&1&1&1&0 \\ 0&1&0&1&0&1&1 \\ 0&0&1&0&1&0&0 \\ 0&0&0&0&1&0&0 \end{array}$$
+| $p$ | $q$ | $r$ | $(\neg p)\wedge q$ | $\big((\neg p)\wedge q\big)\Rightarrow r$ | $\neg(p\vee\neg q)$ | $\neg(p\vee\neg q)\wedge(r\Rightarrow p)$ |
+|---|---|---|---|---|---|---|
+| 1 | 1 | 1 | 0 | 1 | 0 | 0 |
+| 1 | 1 | 0 | 0 | 1 | 0 | 0 |
+| 1 | 0 | 1 | 0 | 1 | 0 | 0 |
+| 1 | 0 | 0 | 0 | 1 | 0 | 0 |
+| 0 | 1 | 1 | 1 | 1 | 1 | 0 |
+| 0 | 1 | 0 | 1 | 0 | 1 | 1 |
+| 0 | 0 | 1 | 0 | 1 | 0 | 0 |
+| 0 | 0 | 0 | 0 | 1 | 0 | 0 |
 
 **(i)** L'argument a pour prémisse $(\neg p)\wedge q$ et pour conclusion $r$. Pour $p = 0$, $q = 1$, $r = 0$, la prémisse est vraie et la conclusion fausse (c'est la seule ligne où $\big((\neg p)\wedge q\big)\Rightarrow r$ est fausse). L'argument **n'est pas valide** : c'est une fausseté.
 

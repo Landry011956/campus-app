@@ -123,7 +123,16 @@ the line through $O$ and $A$, with the point $O$ removed.
 ## Exercise 2
 
 **I.** Truth table (1 = true, 0 = false):
-$$\begin{array}{ccc|cc|c|c} p & q & r & (\neg p)\wedge q & \big((\neg p)\wedge q\big)\Rightarrow r & \neg(p\vee\neg q) & \neg(p\vee\neg q)\wedge(r\Rightarrow p) \\ \hline 1&1&1&0&1&0&0 \\ 1&1&0&0&1&0&0 \\ 1&0&1&0&1&0&0 \\ 1&0&0&0&1&0&0 \\ 0&1&1&1&1&1&0 \\ 0&1&0&1&0&1&1 \\ 0&0&1&0&1&0&0 \\ 0&0&0&0&1&0&0 \end{array}$$
+| $p$ | $q$ | $r$ | $(\neg p)\wedge q$ | $\big((\neg p)\wedge q\big)\Rightarrow r$ | $\neg(p\vee\neg q)$ | $\neg(p\vee\neg q)\wedge(r\Rightarrow p)$ |
+|---|---|---|---|---|---|---|
+| 1 | 1 | 1 | 0 | 1 | 0 | 0 |
+| 1 | 1 | 0 | 0 | 1 | 0 | 0 |
+| 1 | 0 | 1 | 0 | 1 | 0 | 0 |
+| 1 | 0 | 0 | 0 | 1 | 0 | 0 |
+| 0 | 1 | 1 | 1 | 1 | 1 | 0 |
+| 0 | 1 | 0 | 1 | 0 | 1 | 1 |
+| 0 | 0 | 1 | 0 | 1 | 0 | 0 |
+| 0 | 0 | 0 | 0 | 1 | 0 | 0 |
 
 **(i)** The argument has premise $(\neg p)\wedge q$ and conclusion $r$. For $p = 0$, $q = 1$, $r = 0$, the premise is true and the conclusion false (this is the only row where $\big((\neg p)\wedge q\big)\Rightarrow r$ is false). The argument is **not valid**: it is a fallacy.
 

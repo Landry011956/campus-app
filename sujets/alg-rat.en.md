@@ -104,7 +104,7 @@ Recall that $X \triangle Y = (X \setminus Y) \cup (Y \setminus X) = (X \cap Y^c)
 **Distributivity of $\cap$ over $\triangle$.** Let $A, B, C \in \mathcal{P}(E)$. On one hand, by distributivity of $\cap$ over $\cup$:
 $$A \cap (B \triangle C) = A \cap \big[(B \cap C^c) \cup (C \cap B^c)\big] = (A \cap B \cap C^c) \cup (A \cap C \cap B^c).$$
 On the other hand, with $(A \cap C)^c = A^c \cup C^c$:
-$$(A \cap B) \triangle (A \cap C) = \big[(A \cap B) \cap (A^c \cup C^c)\big] \cup \big[(A \cap C) \cap (A^c \cup B^c)\big].$$
+$$\begin{aligned}(A \cap B) \triangle (A \cap C) &= \big[(A \cap B) \cap (A^c \cup C^c)\big] \\ &\quad \cup \big[(A \cap C) \cap (A^c \cup B^c)\big].\end{aligned}$$
 Since $A \cap A^c = \emptyset$, what remains is
 $$(A \cap B) \triangle (A \cap C) = (A \cap B \cap C^c) \cup (A \cap C \cap B^c) = A \cap (B \triangle C).$$
 As $\cap$ is commutative, right distributivity follows. Hence $\cap$ distributes over $\triangle$.
