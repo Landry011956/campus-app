@@ -1,13 +1,16 @@
 ---
-titre: Algèbre générale — Session normale (janvier 2026)
 ue: STI 1071
+matiere: Algèbre générale
+ecole: ENSPY · Université de Yaoundé I
+filiere: MSP · Niveau 1
+type: sn
+annee: 2025-2026
+date: Janvier 2026
+duree: 3 h
+examinateur: Pr Bouetou Bouetou T.
 ---
 
 # Sujet
-
-**École Nationale Supérieure Polytechnique de Yaoundé** — Filière MSP, Niveau 1
-Session d'examen, janvier 2026 · Durée : 3 h
-Épreuve d'algèbre générale · Examinateur : Pr Bouetou Bouetou T.
 
 ## Questions de cours (2 pts)
 

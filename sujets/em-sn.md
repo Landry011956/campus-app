@@ -1,28 +1,79 @@
 ---
-titre: Électromagnétisme 1 — Session normale (2025-2026)
 ue: STI 1031
+matiere: Électromagnétisme 1
+ecole: ENSPY · Université de Yaoundé I
+filiere: MSP · Niveau 1
+type: sn
+annee: 2025-2026
+duree: 3 h
 ---
 
 # Sujet
-
-**Université de Yaoundé I — École Nationale Supérieure Polytechnique de Yaoundé**
-Département de Mathématiques et Sciences Physiques · Examen SN-S1 STI 1031 : Électromagnétisme 1
-Année 2025/2026 · Durée : 3 heures
 
 **NB.** Pour l'exercice 1, après avoir démontré sur vos feuilles de composition, reportez la bonne réponse en entourant les lettres a, b, c, d, e. Il peut exister plusieurs réponses pour une question.
 
 ## Exercice 1 — Questions de cours : conducteurs en équilibre électrostatique (5 pts)
 
-1. Un exemple de dispositif de blindage électrostatique : a) le bois frais, b) l'eau de robinet, c) la cage de Faraday, d) le bois sec, e) aucune réponse.
-2. Pour un conducteur chargé, la répartition des charges ne peut être que : a) volumique, b) linéique, c) surfacique, d) ponctuelle, e) aucune réponse.
-3. La capacité du condensateur plan est donnée par : a) $C = \dfrac{2\pi\varepsilon_0 L}{\ln\frac{R_2}{R_1}}$, b) $C = \dfrac{\varepsilon_0 S}{d}$, c) $C = 4\pi\varepsilon_0\dfrac{R_1R_2}{R_2 - R_1}$, d) $C = 4\pi\varepsilon_0\dfrac{R_1 - R_2}{R_1R_2}$, e) aucune réponse.
-4. L'utilisation du diélectrique dans les condensateurs : a) augmente leur capacité, b) augmente la différence de potentiel entre les armatures, c) diminue leur capacité, d) permet de conserver leurs caractéristiques, e) aucune réponse.
-5. D'après le théorème de Coulomb : a) $\vec E_{ext} = \dfrac{\sigma}{2\varepsilon_0}\vec n_{ext}$, b) $\vec E_{ext} = \dfrac{\lambda}{\varepsilon_0}\vec n_{ext}$, c) $\vec E_{ext} = \dfrac{\rho}{\varepsilon_0}\vec n_{ext}$, d) $\vec E_{ext} = \dfrac{\sigma}{\varepsilon_0}\vec n_{ext}$, e) aucune réponse.
-6. Deux exemples de conducteurs : a) le cuivre, b) le mica, c) le mercure, d) la paraffine, e) aucune réponse.
-7. On considère deux sphères chargées de rayons différents, reliées par un fil conducteur, placées loin l'une de l'autre et maintenues au même potentiel. D'après la propriété du pouvoir des pointes : a) la sphère de faible rayon aura une forte densité de charges, b) la sphère de fort rayon aura une forte densité de charges, c) la sphère de faible rayon aura une faible densité de charges, d) la sphère de fort rayon aura une faible densité de charges, e) aucune réponse.
-8. La capacité du condensateur cylindrique est donnée par : (mêmes propositions a–e qu'à la question 3).
-9. Considérant l'énoncé de la question 7, d'après la propriété du pouvoir des pointes : a) les charges préfèrent les zones à forte courbure, b) les charges préfèrent toutes les zones, c) les charges préfèrent les zones à faible courbure, d) les charges n'ont aucune préférence, e) aucune réponse.
-10. La capacité du condensateur sphérique est donnée par : (mêmes propositions a–e qu'à la question 3).
+1. Un exemple de dispositif de blindage électrostatique :
+   a) le bois frais ;
+   b) l'eau de robinet ;
+   c) la cage de Faraday ;
+   d) le bois sec ;
+   e) aucune réponse.
+2. Pour un conducteur chargé, la répartition des charges ne peut être que :
+   a) volumique ;
+   b) linéique ;
+   c) surfacique ;
+   d) ponctuelle ;
+   e) aucune réponse.
+3. La capacité du condensateur plan est donnée par :
+   a) $C = \dfrac{2\pi\varepsilon_0 L}{\ln\frac{R_2}{R_1}}$ ;
+   b) $C = \dfrac{\varepsilon_0 S}{d}$ ;
+   c) $C = 4\pi\varepsilon_0\dfrac{R_1R_2}{R_2 - R_1}$ ;
+   d) $C = 4\pi\varepsilon_0\dfrac{R_1 - R_2}{R_1R_2}$ ;
+   e) aucune réponse.
+4. L'utilisation du diélectrique dans les condensateurs :
+   a) augmente leur capacité ;
+   b) augmente la différence de potentiel entre les armatures ;
+   c) diminue leur capacité ;
+   d) permet de conserver leurs caractéristiques ;
+   e) aucune réponse.
+5. D'après le théorème de Coulomb :
+   a) $\vec E_{ext} = \dfrac{\sigma}{2\varepsilon_0}\vec n_{ext}$ ;
+   b) $\vec E_{ext} = \dfrac{\lambda}{\varepsilon_0}\vec n_{ext}$ ;
+   c) $\vec E_{ext} = \dfrac{\rho}{\varepsilon_0}\vec n_{ext}$ ;
+   d) $\vec E_{ext} = \dfrac{\sigma}{\varepsilon_0}\vec n_{ext}$ ;
+   e) aucune réponse.
+6. Deux exemples de conducteurs :
+   a) le cuivre ;
+   b) le mica ;
+   c) le mercure ;
+   d) la paraffine ;
+   e) aucune réponse.
+7. On considère deux sphères chargées de rayons différents, reliées par un fil conducteur, placées loin l'une de l'autre et maintenues au même potentiel. D'après la propriété du pouvoir des pointes :
+   a) la sphère de faible rayon aura une forte densité de charges ;
+   b) la sphère de fort rayon aura une forte densité de charges ;
+   c) la sphère de faible rayon aura une faible densité de charges ;
+   d) la sphère de fort rayon aura une faible densité de charges ;
+   e) aucune réponse.
+8. La capacité du condensateur cylindrique est donnée par :
+   a) $C = \dfrac{2\pi\varepsilon_0 L}{\ln\frac{R_2}{R_1}}$ ;
+   b) $C = \dfrac{\varepsilon_0 S}{d}$ ;
+   c) $C = 4\pi\varepsilon_0\dfrac{R_1R_2}{R_2 - R_1}$ ;
+   d) $C = 4\pi\varepsilon_0\dfrac{R_1 - R_2}{R_1R_2}$ ;
+   e) aucune réponse.
+9. Considérant l'énoncé de la question 7, d'après la propriété du pouvoir des pointes :
+   a) les charges préfèrent les zones à forte courbure ;
+   b) les charges préfèrent toutes les zones ;
+   c) les charges préfèrent les zones à faible courbure ;
+   d) les charges n'ont aucune préférence ;
+   e) aucune réponse.
+10. La capacité du condensateur sphérique est donnée par :
+   a) $C = \dfrac{2\pi\varepsilon_0 L}{\ln\frac{R_2}{R_1}}$ ;
+   b) $C = \dfrac{\varepsilon_0 S}{d}$ ;
+   c) $C = 4\pi\varepsilon_0\dfrac{R_1R_2}{R_2 - R_1}$ ;
+   d) $C = 4\pi\varepsilon_0\dfrac{R_1 - R_2}{R_1R_2}$ ;
+   e) aucune réponse.
 
 ## Exercice 2 — Champs et potentiels (8,5 pts)
 

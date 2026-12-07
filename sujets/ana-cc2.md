@@ -1,13 +1,16 @@
 ---
-titre: Analyse réelle 1 — Contrôle continu n°2 (19/12/2025)
 ue: STI 1081
+matiere: Analyse réelle 1
+ecole: ENSPY · Université de Yaoundé I
+filiere: MSP · Niveau 1
+type: cc2
+annee: 2025-2026
+date: 19 décembre 2025
+duree: 3 h
+examinateur: Pr E. Takou
 ---
 
 # Sujet
-
-**Université de Yaoundé I — École Nationale Supérieure Polytechnique de Yaoundé**
-Année 2025-2026 · UE : Analyse réelle I (MSP1) · Contrôle continu n°2 (19/12/2025) · Durée : 3 h
-Pr E. Takou
 
 ## Exercice 1 (4 points)
 
@@ -62,9 +65,13 @@ Donner un exemple dans chacune des situations suivantes :
 
 **(c)** $h(x) = \frac{x-1}{x} = 1 - \frac1x$ est continue et strictement croissante sur $]0, +\infty[$, avec $\lim_{0^+} h = -\infty$ et $\lim_{+\infty} h = 1$. Donc $D = \,]-\infty, 1[$ : **majorée**, $\sup D = 1$ (non atteint), **non minorée**.
 
-**2.** Voir le corrigé du contrôle continu n°1 (mêmes questions) :
-- (a) $x = \frac{x+y}2 + \frac{x-y}2$ et $y = \frac{x+y}2 - \frac{x-y}2$ donnent $|x|, |y| \le \frac{|x+y| + |x-y|}{2}$ ; on additionne.
-- (b) pour $x \ge y \ge 0$ : $\left(\sqrt x - \sqrt y\right)^2 = x + y - 2\sqrt{xy} \le x - y$ car $\sqrt{xy} \ge y$.
+**2. (a)** On écrit $x = \frac{x+y}{2} + \frac{x-y}{2}$ et $y = \frac{x+y}{2} - \frac{x-y}{2}$. Par l'inégalité triangulaire,
+$$|x| \le \frac{|x+y| + |x-y|}{2}, \qquad |y| \le \frac{|x+y| + |x-y|}{2}.$$
+En additionnant : $|x| + |y| \le |x+y| + |x-y|$.
+
+**(b)** Soient $x, y \ge 0$ ; par symétrie on peut supposer $x \ge y$. Alors $\sqrt{xy} \ge \sqrt{y\cdot y} = y$, donc
+$$\left(\sqrt x - \sqrt y\right)^2 = x + y - 2\sqrt{xy} \le x + y - 2y = x - y = |x - y| .$$
+En prenant la racine carrée (fonction croissante) : $\left|\sqrt x - \sqrt y\right| \le \sqrt{|x-y|}$.
 
 ## Exercice 2
 

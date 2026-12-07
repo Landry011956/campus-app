@@ -1,13 +1,15 @@
 ---
-titre: Algèbre générale — Contrôle continu
 ue: STI 1071
+matiere: Algèbre générale
+ecole: ENSPY · Université de Yaoundé I
+filiere: MSP · Niveau 1
+type: cc
+annee: 2025-2026
+duree: 3 h
+examinateur: Pr Bouetou Bouetou T.
 ---
 
 # Sujet
-
-**École Nationale Supérieure Polytechnique de Yaoundé** — Filière MSP, Niveau 1
-Contrôle continu · Durée : 3 h
-Épreuve d'algèbre générale · Examinateur : Pr Bouetou Bouetou T.
 
 ## Questions de cours (7 pts)
 

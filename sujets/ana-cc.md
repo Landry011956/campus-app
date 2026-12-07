@@ -1,13 +1,16 @@
 ---
-titre: Analyse réelle 1 — Contrôle continu n°1 (06/12/2025)
 ue: STI 1081
+matiere: Analyse réelle 1
+ecole: ENSPY · Université de Yaoundé I
+filiere: MSP · Niveau 1
+type: cc
+annee: 2025-2026
+date: 6 décembre 2025
+duree: 3 h
+examinateur: Pr E. Takou
 ---
 
 # Sujet
-
-**Université de Yaoundé I — École Nationale Supérieure Polytechnique de Yaoundé**
-Année 2025-2026 · UE : Analyse réelle I (MSP1) et Analyse I (LSI1) · Contrôle continu n°1 (06/12/2025) · Durée : 3 h
-Pr E. Takou
 
 ## Exercice 1 (5 points)
 

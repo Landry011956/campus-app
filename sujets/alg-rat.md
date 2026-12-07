@@ -1,13 +1,16 @@
 ---
-titre: Algèbre générale — Session de rattrapage (février 2026)
 ue: STI 1071
+matiere: Algèbre générale
+ecole: ENSPY · Université de Yaoundé I
+filiere: MSP · Niveau 1
+type: rat
+annee: 2025-2026
+date: Février 2026
+duree: 3 h
+examinateur: Pr Bouetou Bouetou T.
 ---
 
 # Sujet
-
-**École Nationale Supérieure Polytechnique de Yaoundé** — Filière MSP, Niveau 1
-Session de rattrapage, février 2026 · Durée : 3 h
-Épreuve d'algèbre générale · Examinateur : Pr Bouetou Bouetou T.
 
 ## Questions de cours (5 pts)
 

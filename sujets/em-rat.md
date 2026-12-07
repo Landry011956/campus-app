@@ -1,47 +1,105 @@
 ---
-titre: Électromagnétisme 1 — Session de rattrapage (2025-2026)
 ue: STI 1031
+matiere: Électromagnétisme 1
+ecole: ENSPY · Université de Yaoundé I
+filiere: MSP · Niveau 1
+type: rat
+annee: 2025-2026
+duree: 3 h
 ---
 
 # Sujet
-
-**Université de Yaoundé I — École Nationale Supérieure Polytechnique de Yaoundé**
-Département de Mathématiques et Sciences Physiques · Rattrapage SN-S1 STI 1031 : Électromagnétisme 1
-Année 2025/2026 · Durée : 3 heures
 
 **NB.** Pour l'exercice 1, après avoir démontré sur vos feuilles de composition, reportez la bonne réponse en entourant les lettres a, b, c, d, e. Il peut exister plusieurs réponses pour une question.
 
 ## Exercice 1 — Lignes de champ et distribution de charges (5 pts)
 
-1. On considère une sphère de centre $O$ et de rayon $R$, chargée en surface : un hémisphère porte la densité surfacique uniforme $+\sigma_0$ et l'autre la densité $-\sigma_0$. De quelles variables dépend le champ électrostatique créé par cette distribution ? a) $r$, $\theta$ et $\varphi$ ; b) $r$ ; c) $r$ et $\theta$ ; d) $r$ et $\varphi$ ; e) aucune réponse.
-2. Lorsque deux lignes de champ se croisent en un point $M$ : a) le champ électrostatique n'est pas défini en $M$ ; b) il y a une charge ponctuelle positive placée en $M$ ; c) le champ électrostatique en $M$ est nul ; d) le champ électrostatique en $M$ est non nul ; e) aucune réponse.
-3. Soient deux charges positives $Q_1$ et $Q_2$. a) Les lignes de champ sont émises par $Q_1$ et absorbées par $Q_2$ ; b) absorbées par $Q_1$ et émises par $Q_2$ ; c) absorbées par $Q_1$ et $Q_2$ ; d) émises par $Q_1$ et $Q_2$ ; e) aucune réponse.
-4. Si $Q_1 = 12\ \mu\text{C}$ et $Q_2 = 6\ \mu\text{C}$, en notant $N_1$ et $N_2$ les nombres de lignes de champ de $Q_1$ et $Q_2$ : a) $N_1 = \frac12 N_2$ ; b) $N_1 = 12N_2$ ; c) $N_1 = 6N_2$ ; d) $N_1 = 2N_2$ ; e) aucune réponse.
-5. La représentation des lignes de champ de $Q_1$ et $Q_2$ est : (a) lignes entrant dans les deux charges ; (b) lignes sortant des deux charges ; (c) et (d) lignes allant d'une charge à l'autre ; e) aucune réponse.
+1. On considère une sphère de centre $O$ et de rayon $R$, chargée en surface : un hémisphère porte la densité surfacique uniforme $+\sigma_0$ et l'autre la densité $-\sigma_0$. De quelles variables dépend le champ électrostatique créé par cette distribution ?
+   a) $r$, $\theta$ et $\varphi$ ;
+   b) $r$ ;
+   c) $r$ et $\theta$ ;
+   d) $r$ et $\varphi$ ;
+   e) aucune réponse.
+2. Lorsque deux lignes de champ se croisent en un point $M$ :
+   a) le champ électrostatique n'est pas défini en $M$ ;
+   b) il y a une charge ponctuelle positive placée en $M$ ;
+   c) le champ électrostatique en $M$ est nul ;
+   d) le champ électrostatique en $M$ est non nul ;
+   e) aucune réponse.
+3. Soient deux charges positives $Q_1$ et $Q_2$. Les lignes de champ sont :
+   a) émises par $Q_1$ et absorbées par $Q_2$ ;
+   b) absorbées par $Q_1$ et émises par $Q_2$ ;
+   c) absorbées par $Q_1$ et $Q_2$ ;
+   d) émises par $Q_1$ et $Q_2$ ;
+   e) aucune réponse.
+4. Si $Q_1 = 12\ \mu\text{C}$ et $Q_2 = 6\ \mu\text{C}$, en notant $N_1$ et $N_2$ les nombres de lignes de champ de $Q_1$ et $Q_2$ :
+   a) $N_1 = \frac12 N_2$ ;
+   b) $N_1 = 12N_2$ ;
+   c) $N_1 = 6N_2$ ;
+   d) $N_1 = 2N_2$ ;
+   e) aucune réponse.
+5. La représentation des lignes de champ de $Q_1$ et $Q_2$ est :
+   a) lignes entrant dans les deux charges ;
+   b) lignes sortant des deux charges ;
+   c) lignes allant de $Q_1$ vers $Q_2$ ;
+   d) lignes allant de $Q_2$ vers $Q_1$ ;
+   e) aucune réponse.
 
 Soient deux sphères non concentriques $C_1$ et $C_2$, de centres $O_1$ et $O_2$ et de rayons $R_1 < R_2$ ; $C_1$ est chargée en volume avec la densité $\rho$ et $C_2$ en surface avec la densité $\sigma$.
 
-6. La charge $q_1$ de $C_1$ est : a) $\frac43\pi R_1^3\rho$ ; b) $\frac43\pi R_1^3\sigma$ ; c) $4\pi\left(\frac{R_1^3\rho}{3} + \sigma R_2^2\right)$ ; d) $4\pi R_2^2\sigma$ ; e) aucune réponse.
-7. La charge $q_2$ de $C_2$ est : (mêmes propositions qu'en 6).
-8. Le flux à travers la surface $C_1$ est : a) $\dfrac{4\pi R_1^3\rho}{3\varepsilon_0}$ ; b) $\dfrac{4\pi R_2^2\sigma}{\varepsilon_0}$ ; c) $\dfrac{4\pi}{\varepsilon_0}\left(\dfrac{R_1^3\rho}{3} + R_2^2\sigma\right)$ ; d) $\dfrac{4\pi R_1^2\sigma}{\varepsilon_0} + \dfrac{4\pi R_2^3\rho}{3\varepsilon_0}$ ; e) aucune réponse.
-9. Le flux à travers la surface $C_2$ est : (mêmes propositions qu'en 8).
-10. On considère une surface $C$ entourant $C_1$ et $C_2$. Le flux à travers $C$ est : a) $\dfrac{4\pi R_1^2\sigma}{\varepsilon_0} - \dfrac{4\pi R_2^3\rho}{3\varepsilon_0}$ ; b) $\dfrac{4\pi}{\varepsilon_0}\left(\dfrac{R_1^3\rho}{3} - R_2^2\sigma\right)$ ; c) $\dfrac{4\pi}{\varepsilon_0}\left(\dfrac{R_1^3\rho}{3} + R_2^2\sigma\right)$ ; d) $\dfrac{4\pi R_1^2\sigma}{\varepsilon_0} + \dfrac{4\pi R_2^3\rho}{3\varepsilon_0}$ ; e) aucune réponse.
+6. La charge $q_1$ de $C_1$ est :
+   a) $\frac43\pi R_1^3\rho$ ;
+   b) $\frac43\pi R_1^3\sigma$ ;
+   c) $4\pi\left(\frac{R_1^3\rho}{3} + \sigma R_2^2\right)$ ;
+   d) $4\pi R_2^2\sigma$ ;
+   e) aucune réponse.
+7. La charge $q_2$ de $C_2$ est :
+   a) $\frac43\pi R_1^3\rho$ ;
+   b) $\frac43\pi R_1^3\sigma$ ;
+   c) $4\pi\left(\frac{R_1^3\rho}{3} + \sigma R_2^2\right)$ ;
+   d) $4\pi R_2^2\sigma$ ;
+   e) aucune réponse.
+8. Le flux à travers la surface $C_1$ est :
+   a) $\dfrac{4\pi R_1^3\rho}{3\varepsilon_0}$ ;
+   b) $\dfrac{4\pi R_2^2\sigma}{\varepsilon_0}$ ;
+   c) $\dfrac{4\pi}{\varepsilon_0}\left(\dfrac{R_1^3\rho}{3} + R_2^2\sigma\right)$ ;
+   d) $\dfrac{4\pi R_1^2\sigma}{\varepsilon_0} + \dfrac{4\pi R_2^3\rho}{3\varepsilon_0}$ ;
+   e) aucune réponse.
+9. Le flux à travers la surface $C_2$ est :
+   a) $\dfrac{4\pi R_1^3\rho}{3\varepsilon_0}$ ;
+   b) $\dfrac{4\pi R_2^2\sigma}{\varepsilon_0}$ ;
+   c) $\dfrac{4\pi}{\varepsilon_0}\left(\dfrac{R_1^3\rho}{3} + R_2^2\sigma\right)$ ;
+   d) $\dfrac{4\pi R_1^2\sigma}{\varepsilon_0} + \dfrac{4\pi R_2^3\rho}{3\varepsilon_0}$ ;
+   e) aucune réponse.
+10. On considère une surface $C$ entourant $C_1$ et $C_2$. Le flux à travers $C$ est :
+   a) $\dfrac{4\pi R_1^2\sigma}{\varepsilon_0} - \dfrac{4\pi R_2^3\rho}{3\varepsilon_0}$ ;
+   b) $\dfrac{4\pi}{\varepsilon_0}\left(\dfrac{R_1^3\rho}{3} - R_2^2\sigma\right)$ ;
+   c) $\dfrac{4\pi}{\varepsilon_0}\left(\dfrac{R_1^3\rho}{3} + R_2^2\sigma\right)$ ;
+   d) $\dfrac{4\pi R_1^2\sigma}{\varepsilon_0} + \dfrac{4\pi R_2^3\rho}{3\varepsilon_0}$ ;
+   e) aucune réponse.
 
 ## Exercice 2 — Champs et potentiels (8,5 pts)
 
-Même énoncé qu'à la session normale : coquille sphérique de charge volumique $\rho = \text{cte} < 0$, centrée en $O$, de rayons $R_1 < R_2$ ($R_2 - R_1 = a$).
+On considère une coquille sphérique de charge volumique $\rho = \text{cte} < 0$, centrée en $O$, de rayons $R_1$ et $R_2$ avec $R_2 > R_1$ et $R_2 - R_1 = a$ (coupe : couronne grisée entre les cercles de diamètres $2R_1$ et $2R_2$).
 
-1. Examiner les propriétés de symétrie et trouver l'orientation et la dépendance du champ. *(1 pt)*
-2. Déterminer le champ en tout point $M$ : a) $r < R_1$ ; b) $R_1 < r < R_2$ ; c) $R_2 < r$. *(3 pts)*
-3. Déterminer le potentiel en tout point $M$ : a) $R_2 < r$ ; b) $R_1 < r < R_2$ ; c) $r < R_1$. *(4,5 pts)*
+1. Examiner les propriétés de symétrie et trouver l'orientation et la dépendance du champ électrostatique. *(1 pt)*
+2. Déterminer le champ électrostatique créé en tout point $M$ de l'espace. Distinguer les cas :
+   a) $r < R_1$ *(1 pt)* ; b) $R_1 < r < R_2$ *(1 pt)* ; c) $R_2 < r$ *(1 pt)*.
+3. Déterminer le potentiel électrostatique créé en tout point $M$ de l'espace. Distinguer les cas :
+   a) $R_2 < r$ *(1,5 pt)* ; b) $R_1 < r < R_2$ *(1,5 pt)* ; c) $r < R_1$ *(1,5 pt)*.
 
 ## Exercice 3 — Capacité d'un condensateur (4 pts)
 
-Même énoncé qu'à la session normale (condensateur plan, puis lame diélectrique d'épaisseur $L$ entre deux couches de vide $d_1$ et $d_2$, $d_1 + d_2 + L = d$), avec les **données** : $e = 0{,}5$ mm (distance entre armatures), $S = 25\ \text{cm}^2$, $\dfrac{1}{4\pi\varepsilon_0} = 9\times10^9$ USI.
+On modélise deux plans infinis parallèles distants de $d$, séparés par de l'air, comme un condensateur plan de charge $Q$ ; $V_1$ est le potentiel de l'armature positive et $V_2$ celui de l'armature négative.
 
-1. Calculer la capacité du condensateur à air. *(1 pt)*
+1. Calculer la capacité de ce condensateur en supposant que les surfaces $S$ des armatures sont égales. *(1 pt)*
+
+Entre les armatures, on place une lame diélectrique de permittivité relative $\varepsilon_r$ et d'épaisseur $L$, parallèlement aux armatures. On suppose que le système est l'association en série de trois condensateurs : le 1er d'épaisseur $d_1$ dans le vide, le 2e d'épaisseur $L$ dans le diélectrique et le 3e d'épaisseur $d_2$ dans le vide, avec $d_1 + d_2 + L = d$.
+
 2. Déterminer les capacités des trois condensateurs. *(1,5 pt)*
-3. Déterminer et calculer la capacité résultante pour $L = d$. Conclure. *(1,5 pt)*
+3. Déterminer et calculer la capacité résultante en envisageant $L = d$. Conclure en comparant avec le résultat de la question 1. *(1,5 pt)*
+
+*Données :* $e = 0{,}5$ mm (distance entre les armatures), $S = 25\ \text{cm}^2$, $\dfrac{1}{4\pi\varepsilon_0} = 9\times10^9$ USI.
 
 ## Exercice 4 — Dipôle électrostatique (6 pts)
 
@@ -74,9 +132,34 @@ Soit un point $M$ de l'axe $\Omega y$, loin de $S$ ; on veut justifier l'approxi
 
 ## Exercice 2
 
-Voir le corrigé détaillé de la session normale. Résultats :
-$$\vec E = \vec 0\ (r<R_1), \qquad \vec E = \frac{\rho\,(r^3 - R_1^3)}{3\varepsilon_0 r^2}\vec u_r\ (R_1<r<R_2), \qquad \vec E = \frac{\rho\,(R_2^3 - R_1^3)}{3\varepsilon_0 r^2}\vec u_r\ (r>R_2).$$
-$$V = \frac{\rho\,(R_2^3 - R_1^3)}{3\varepsilon_0 r}\ (r>R_2), \qquad V = \frac{\rho}{6\varepsilon_0}\left(3R_2^2 - r^2 - \frac{2R_1^3}{r}\right)\ (R_1<r<R_2), \qquad V = \frac{\rho\,(R_2^2 - R_1^2)}{2\varepsilon_0}\ (r<R_1).$$
+On travaille en coordonnées sphériques de centre $O$, avec $r = OM$.
+
+**1. Symétries et invariances.** Tout plan contenant la droite $(OM)$ est un plan de symétrie de la distribution ; $\vec E(M)$ appartient à tous ces plans, donc à leur intersection $(OM)$ : $\vec E = E\,\vec u_r$. La distribution est invariante par toute rotation autour de $O$, donc $E$ ne dépend que de $r$ :
+$$\vec E(M) = E(r)\,\vec u_r .$$
+
+**2. Théorème de Gauss.** Surface de Gauss : sphère de centre $O$ et de rayon $r$. Le flux vaut $\Phi = E(r)\cdot 4\pi r^2 = \dfrac{Q_{int}}{\varepsilon_0}$.
+
+a) $r < R_1$ : $Q_{int} = 0$, donc $\vec E = \vec 0$.
+
+b) $R_1 < r < R_2$ : $Q_{int} = \rho\cdot\frac43\pi(r^3 - R_1^3)$, donc
+$$\vec E(M) = \frac{\rho\,(r^3 - R_1^3)}{3\varepsilon_0 r^2}\,\vec u_r .$$
+
+c) $r > R_2$ : $Q_{int} = \rho\cdot\frac43\pi(R_2^3 - R_1^3)$, donc
+$$\vec E(M) = \frac{\rho\,(R_2^3 - R_1^3)}{3\varepsilon_0 r^2}\,\vec u_r .$$
+
+(Comme $\rho < 0$, le champ est dirigé vers $O$.)
+
+**3. Potentiel.** $\vec E = -\overrightarrow{\mathrm{grad}}\,V$, soit $\dfrac{dV}{dr} = -E(r)$. La distribution est bornée : on choisit $V(\infty) = 0$. Le potentiel est continu en $R_1$ et $R_2$.
+
+a) $r > R_2$ :
+$$V(r) = \frac{\rho\,(R_2^3 - R_1^3)}{3\varepsilon_0\, r} .$$
+
+b) $R_1 < r < R_2$ : $V(r) = -\displaystyle\int \frac{\rho}{3\varepsilon_0}\left(r - \frac{R_1^3}{r^2}\right)dr = -\frac{\rho}{3\varepsilon_0}\left(\frac{r^2}{2} + \frac{R_1^3}{r}\right) + K$.
+La continuité en $r = R_2$ donne $K = \dfrac{\rho R_2^2}{2\varepsilon_0}$, d'où
+$$V(r) = \frac{\rho}{6\varepsilon_0}\left(3R_2^2 - r^2 - \frac{2R_1^3}{r}\right).$$
+
+c) $r < R_1$ : $E = 0$ donc $V$ est constant, égal à sa valeur en $R_1$ :
+$$V(r) = \frac{\rho}{6\varepsilon_0}\left(3R_2^2 - 3R_1^2\right) = \frac{\rho\,(R_2^2 - R_1^2)}{2\varepsilon_0} .$$
 
 ## Exercice 3
 

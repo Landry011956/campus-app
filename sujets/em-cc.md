@@ -1,13 +1,14 @@
 ---
-titre: Électromagnétisme 1 — Contrôle continu (2025-2026)
 ue: STI 1031
+matiere: Électromagnétisme 1
+ecole: ENSPY · Université de Yaoundé I
+filiere: MSP · Niveau 1
+type: cc
+annee: 2025-2026
+duree: 2 h 30
 ---
 
 # Sujet
-
-**Université de Yaoundé I — École Nationale Supérieure Polytechnique de Yaoundé**
-Département de Mathématiques et Sciences Physiques · Contrôle continu PHY 1031 : Électromagnétisme 1
-Année 2025/2026 · Durée : 2 h 30 min
 
 ## Exercice 1 — Questions de cours (6 pts)
 

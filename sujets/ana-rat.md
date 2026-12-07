@@ -1,13 +1,15 @@
 ---
-titre: Analyse réelle 1 — Examen de rattrapage (2025-2026)
 ue: STI 1081
+matiere: Analyse réelle 1
+ecole: ENSPY · Université de Yaoundé I
+filiere: MSP · Niveau 1
+type: rat
+annee: 2025-2026
+duree: 3 h
+examinateur: Pr E. Takou
 ---
 
 # Sujet
-
-**Université de Yaoundé I — École Nationale Supérieure Polytechnique de Yaoundé**
-Année 2025-2026 · UE : Analyse réelle I (ING1) et Analyse 1 (LSI1) · Examen de rattrapage · Durée : 3 h
-Proposé par Pr E. Takou
 
 ## Exercice 1 (10 points)
 
