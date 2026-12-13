@@ -9,7 +9,8 @@
 // Liaison base de données : D1 (n'importe quel nom de variable).
 // 4) comptes étudiants : téléphone ou email + mot de passe (/auth/...)
 // 5) espace établissement : codes école (créés dans /admin), données publiques
-//    (annonces, emplois du temps, documents) et privées (inscriptions) (/ecole)
+//    (annonces, emplois du temps, documents) et privées (inscriptions, notes, enseignants) (/ecole)
+//    codes enseignant (créés par l'école) et codes étudiant pour consulter ses notes (/ecole/moi)
 
 const CLASSES = [["y1-maths|L1", "Yaoundé I · Faculté des sciences · Mathématiques · L1"], ["y1-maths|L2", "Yaoundé I · Faculté des sciences · Mathématiques · L2"], ["y1-maths|L3", "Yaoundé I · Faculté des sciences · Mathématiques · L3"], ["y1-maths|M1", "Yaoundé I · Faculté des sciences · Mathématiques · M1"], ["y1-maths|M2", "Yaoundé I · Faculté des sciences · Mathématiques · M2"], ["y1-phys|L1", "Yaoundé I · Faculté des sciences · Physique · L1"], ["y1-phys|L2", "Yaoundé I · Faculté des sciences · Physique · L2"], ["y1-phys|L3", "Yaoundé I · Faculté des sciences · Physique · L3"], ["y1-phys|M1", "Yaoundé I · Faculté des sciences · Physique · M1"], ["y1-phys|M2", "Yaoundé I · Faculté des sciences · Physique · M2"], ["y1-info|L1", "Yaoundé I · Faculté des sciences · Informatique · L1"], ["y1-info|L2", "Yaoundé I · Faculté des sciences · Informatique · L2"], ["y1-info|L3", "Yaoundé I · Faculté des sciences · Informatique · L3"], ["y1-info|M1", "Yaoundé I · Faculté des sciences · Informatique · M1"], ["y1-info|M2", "Yaoundé I · Faculté des sciences · Informatique · M2"], ["y1-bio|L1", "Yaoundé I · Faculté des sciences · Biosciences · L1"], ["y1-bio|L2", "Yaoundé I · Faculté des sciences · Biosciences · L2"], ["y1-bio|L3", "Yaoundé I · Faculté des sciences · Biosciences · L3"], ["y1-bio|M1", "Yaoundé I · Faculté des sciences · Biosciences · M1"], ["y1-bio|M2", "Yaoundé I · Faculté des sciences · Biosciences · M2"], ["y1-chim|L1", "Yaoundé I · Faculté des sciences · Chimie · L1"], ["y1-chim|L2", "Yaoundé I · Faculté des sciences · Chimie · L2"], ["y1-chim|L3", "Yaoundé I · Faculté des sciences · Chimie · L3"], ["y1-chim|M1", "Yaoundé I · Faculté des sciences · Chimie · M1"], ["y1-chim|M2", "Yaoundé I · Faculté des sciences · Chimie · M2"], ["enspy-msp|Niveau 1", "ENSPY · Mathématiques et sciences physiques (MSP), niveaux 1 et 2 · Niveau 1"], ["enspy-msp|Niveau 2", "ENSPY · Mathématiques et sciences physiques (MSP), niveaux 1 et 2 · Niveau 2"], ["enspy-gi|Niveau 3", "ENSPY · Génie informatique (niveaux 3 à 5) · Niveau 3"], ["enspy-gi|Niveau 4", "ENSPY · Génie informatique (niveaux 3 à 5) · Niveau 4"], ["enspy-gi|Niveau 5", "ENSPY · Génie informatique (niveaux 3 à 5) · Niveau 5"], ["enspy-gc|Niveau 3", "ENSPY · Génie civil et urbain (niveaux 3 à 5) · Niveau 3"], ["enspy-gc|Niveau 4", "ENSPY · Génie civil et urbain (niveaux 3 à 5) · Niveau 4"], ["enspy-gc|Niveau 5", "ENSPY · Génie civil et urbain (niveaux 3 à 5) · Niveau 5"], ["enspy-ge|Niveau 3", "ENSPY · Génie électrique et télécommunications (niveaux 3 à 5) · Niveau 3"], ["enspy-ge|Niveau 4", "ENSPY · Génie électrique et télécommunications (niveaux 3 à 5) · Niveau 4"], ["enspy-ge|Niveau 5", "ENSPY · Génie électrique et télécommunications (niveaux 3 à 5) · Niveau 5"], ["enspy-gim|Niveau 3", "ENSPY · Génie industriel et mécanique (niveaux 3 à 5) · Niveau 3"], ["enspy-gim|Niveau 4", "ENSPY · Génie industriel et mécanique (niveaux 3 à 5) · Niveau 4"], ["enspy-gim|Niveau 5", "ENSPY · Génie industriel et mécanique (niveaux 3 à 5) · Niveau 5"], ["enspy-mai|Niveau 3", "ENSPY · Modélisation et applications industrielles (data science et IA) (niveaux 3 à 5) · Niveau 3"], ["enspy-mai|Niveau 4", "ENSPY · Modélisation et applications industrielles (data science et IA) (niveaux 3 à 5) · Niveau 4"], ["enspy-mai|Niveau 5", "ENSPY · Modélisation et applications industrielles (data science et IA) (niveaux 3 à 5) · Niveau 5"], ["enspy-met|Niveau 3", "ENSPY · Météorologie (niveaux 3 à 5) · Niveau 3"], ["enspy-met|Niveau 4", "ENSPY · Météorologie (niveaux 3 à 5) · Niveau 4"], ["enspy-met|Niveau 5", "ENSPY · Météorologie (niveaux 3 à 5) · Niveau 5"], ["ens-maths|Niveau 1", "ENS Yaoundé · Département de mathématiques · Niveau 1"], ["ens-maths|Niveau 2", "ENS Yaoundé · Département de mathématiques · Niveau 2"], ["ens-maths|Niveau 3", "ENS Yaoundé · Département de mathématiques · Niveau 3"], ["ens-maths|Niveau 4", "ENS Yaoundé · Département de mathématiques · Niveau 4"], ["ens-maths|Niveau 5", "ENS Yaoundé · Département de mathématiques · Niveau 5"], ["ens-phys|Niveau 1", "ENS Yaoundé · Département de physique · Niveau 1"], ["ens-phys|Niveau 2", "ENS Yaoundé · Département de physique · Niveau 2"], ["ens-phys|Niveau 3", "ENS Yaoundé · Département de physique · Niveau 3"], ["ens-phys|Niveau 4", "ENS Yaoundé · Département de physique · Niveau 4"], ["ens-phys|Niveau 5", "ENS Yaoundé · Département de physique · Niveau 5"], ["ens-info|Niveau 1", "ENS Yaoundé · Département d’informatique · Niveau 1"], ["ens-info|Niveau 2", "ENS Yaoundé · Département d’informatique · Niveau 2"], ["ens-info|Niveau 3", "ENS Yaoundé · Département d’informatique · Niveau 3"], ["ens-info|Niveau 4", "ENS Yaoundé · Département d’informatique · Niveau 4"], ["ens-info|Niveau 5", "ENS Yaoundé · Département d’informatique · Niveau 5"], ["ens-bio|Niveau 1", "ENS Yaoundé · Département de biosciences · Niveau 1"], ["ens-bio|Niveau 2", "ENS Yaoundé · Département de biosciences · Niveau 2"], ["ens-bio|Niveau 3", "ENS Yaoundé · Département de biosciences · Niveau 3"], ["ens-bio|Niveau 4", "ENS Yaoundé · Département de biosciences · Niveau 4"], ["ens-bio|Niveau 5", "ENS Yaoundé · Département de biosciences · Niveau 5"], ["ens-chim|Niveau 1", "ENS Yaoundé · Département de chimie · Niveau 1"], ["ens-chim|Niveau 2", "ENS Yaoundé · Département de chimie · Niveau 2"], ["ens-chim|Niveau 3", "ENS Yaoundé · Département de chimie · Niveau 3"], ["ens-chim|Niveau 4", "ENS Yaoundé · Département de chimie · Niveau 4"], ["ens-chim|Niveau 5", "ENS Yaoundé · Département de chimie · Niveau 5"], ["dla-maths|L1", "Douala · Faculté des sciences · Mathématiques · L1"], ["dla-maths|L2", "Douala · Faculté des sciences · Mathématiques · L2"], ["dla-maths|L3", "Douala · Faculté des sciences · Mathématiques · L3"], ["dla-maths|M1", "Douala · Faculté des sciences · Mathématiques · M1"], ["dla-maths|M2", "Douala · Faculté des sciences · Mathématiques · M2"], ["dla-phys|L1", "Douala · Faculté des sciences · Physique · L1"], ["dla-phys|L2", "Douala · Faculté des sciences · Physique · L2"], ["dla-phys|L3", "Douala · Faculté des sciences · Physique · L3"], ["dla-phys|M1", "Douala · Faculté des sciences · Physique · M1"], ["dla-phys|M2", "Douala · Faculté des sciences · Physique · M2"], ["dla-info|L1", "Douala · Faculté des sciences · Informatique · L1"], ["dla-info|L2", "Douala · Faculté des sciences · Informatique · L2"], ["dla-info|L3", "Douala · Faculté des sciences · Informatique · L3"], ["dla-info|M1", "Douala · Faculté des sciences · Informatique · M1"], ["dla-info|M2", "Douala · Faculté des sciences · Informatique · M2"], ["dla-bio|L1", "Douala · Faculté des sciences · Biosciences · L1"], ["dla-bio|L2", "Douala · Faculté des sciences · Biosciences · L2"], ["dla-bio|L3", "Douala · Faculté des sciences · Biosciences · L3"], ["dla-bio|M1", "Douala · Faculté des sciences · Biosciences · M1"], ["dla-bio|M2", "Douala · Faculté des sciences · Biosciences · M2"], ["dla-chim|L1", "Douala · Faculté des sciences · Chimie · L1"], ["dla-chim|L2", "Douala · Faculté des sciences · Chimie · L2"], ["dla-chim|L3", "Douala · Faculté des sciences · Chimie · L3"], ["dla-chim|M1", "Douala · Faculté des sciences · Chimie · M1"], ["dla-chim|M2", "Douala · Faculté des sciences · Chimie · M2"]];
 const CLASS_KEYS = new Set(CLASSES.map(c => c[0]));
@@ -241,6 +242,61 @@ async function me(req, env, h) {
   return json({ cls: d.cls, label: c ? c[1] : d.cls, name: d.name }, 200, h);
 }
 
+// Campus MLF — espace établissement : calculs partagés (application et serveur).
+// Moyenne d'une matière = 30 % contrôle continu + 70 % examen (notes sur 20).
+const ECO_W = [0.3, 0.7];
+function ecoNum(v) { if (v === '' || v == null) return null; const n = Number(String(v).replace(',', '.')); return isNaN(n) ? NaN : Math.max(0, Math.min(20, Math.round(n * 100) / 100)); }
+function ecoMoy(v) { if (!v || v[0] == null || v[1] == null) return null; return Math.round((ECO_W[0] * v[0] + ECO_W[1] * v[1]) * 100) / 100; }
+function ecoRank(map) {
+  const v = Object.keys(map).filter(k => map[k] != null).map(k => [k, map[k]]).sort((a, b) => b[1] - a[1]);
+  const r = {}; v.forEach((x, i) => { r[x[0]] = i > 0 && x[1] === v[i - 1][1] ? r[v[i - 1][0]] : i + 1; });
+  return { r, n: v.length };
+}
+function ecoCalc(D, cls, mats, ids) {
+  const N = (D.notes && D.notes[cls]) || {}, out = { m: {}, g: {} };
+  mats.forEach(m => { const mm = {}; ids.forEach(i => { mm[i] = ecoMoy((N[m[0]] || {})[i]); }); const rk = ecoRank(mm); out.m[m[0]] = { moy: mm, rank: rk.r, n: rk.n }; });
+  const gm = {}; ids.forEach(i => { let s = 0, c = 0; mats.forEach(m => { const v = out.m[m[0]].moy[i]; if (v != null) { s += v * m[2]; c += m[2]; } }); gm[i] = c ? Math.round(s / c * 100) / 100 : null; });
+  const gr = ecoRank(gm); out.g = { moy: gm, rank: gr.r, n: gr.n };
+  return out;
+}
+function ecoReport(D, cls, iid, mats) {
+  const me = String(iid), ids = (D.ins || []).filter(x => x.cls === cls && x.st === 'ok').map(x => String(x.id));
+  const c = ecoCalc(D, cls, mats, ids), ins = (D.ins || []).find(x => String(x.id) === me) || {};
+  const rows = mats.map(m => { const v = ((((D.notes || {})[cls] || {})[m[0]]) || {})[me] || [null, null], k = c.m[m[0]]; return { sid: m[0], name: m[1], cr: m[2], cc: v[0], ex: v[1], moy: k.moy[me], rank: k.rank[me] || null, n: k.n }; });
+  const done = rows.filter(r => r.moy != null);
+  return { insName: ins.insName || '', cls, rows, gen: { moy: c.g.moy[me], rank: c.g.rank[me] || null, n: c.g.n, complete: rows.length > 0 && done.length === rows.length, crOk: done.filter(r => r.moy >= 10).reduce((a, r) => a + r.cr, 0), crTot: rows.reduce((a, r) => a + r.cr, 0) } };
+}
+// Modification élémentaire. ens = enseignant connecté (null pour l'établissement) : il n'agit que sur ses matières.
+function ecoApply(D, op, ens) {
+  const mine = (cls, sid) => !ens || (ens.cours || []).some(c => sid ? c === cls + '#' + sid : c.indexOf(cls + '#') === 0);
+  const by = ens ? ens.name : '', k = op && op[0];
+  D.ann = D.ann || []; D.docs = D.docs || []; D.notes = D.notes || {};
+  if (k === 'ann') { const a = op[1] || {}, tx = String(a.atext || '').trim().slice(0, 280); if (!tx || !a.cls || (a.cls === '*' ? !!ens : !mine(a.cls))) return false; D.ann.unshift({ id: a.id, ts: a.ts || Date.now(), cls: a.cls, atext: tx, by }); D.ann = D.ann.slice(0, 60); return true; }
+  if (k === 'delAnn' || k === 'delDoc') { const L = k === 'delAnn' ? D.ann : D.docs, x = L.find(y => y.id === op[1]); if (!x || (ens && x.by !== by)) return false; L.splice(L.indexOf(x), 1); return true; }
+  if (k === 'doc') { const d = op[1] || {}, ti = String(d.dtitle || '').trim().slice(0, 100), u = String(d.url || '').trim(); if (!ti || !d.cls || !mine(d.cls, d.sid || '') || (ens && !d.sid)) return false; if (u && !/^https:\/\/\S+$/.test(u)) return false;
+    D.docs.push({ id: d.id, cls: d.cls, sid: d.sid || '', kind: ['cours', 'td', 'sujet'].indexOf(d.kind) >= 0 ? d.kind : 'td', dtitle: ti, url: u.slice(0, 400), by }); return true; }
+  if (k === 'note') { const cls = op[1], sid = op[2], iid = String(op[3]), cc = ecoNum(op[4]), ex = ecoNum(op[5]); if (!mine(cls, sid) || Number.isNaN(cc) || Number.isNaN(ex)) return false;
+    if (!(D.ins || []).some(x => String(x.id) === iid && x.cls === cls)) return false;
+    D.notes[cls] = D.notes[cls] || {}; D.notes[cls][sid] = D.notes[cls][sid] || {}; D.notes[cls][sid][iid] = [cc, ex]; return true; }
+  return false;
+}
+const ecoParse = x => { try { return x ? JSON.parse(x) : null; } catch (e) { return null; } };
+async function teacherOf(env, code) {
+  code = String(code || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); if (code.length < 6) return null;
+  const r = await env.DB.prepare('SELECT id, pub, priv FROM ecole').all();
+  for (const row of r.results || []) { const priv = ecoParse(row.priv) || {}, e = (priv.ens || []).find(x => x.code === code); if (e) return { row, pub: ecoParse(row.pub) || {}, priv, ens: e }; }
+  return null;
+}
+async function ecoleMoi(req, env, h) {
+  let b; try { b = await req.json(); } catch (e) { return json({ error: 'bad_request' }, 400, h); }
+  const ip = req.headers.get('CF-Connecting-IP') || '?';
+  if ((await count(env, 'try:' + ip)) >= 20) return json({ error: 'busy' }, 429, h);
+  const code = String(b.code || '').toUpperCase().replace(/[^A-Z0-9]/g, ''), r = await env.DB.prepare('SELECT pub, priv FROM ecole WHERE id = ?').bind(String(b.s || '')).first();
+  const pub = r && ecoParse(r.pub) || {}, priv = r && ecoParse(r.priv) || {}, ins = code.length >= 6 && (priv.ins || []).find(x => x.code === code && x.st === 'ok');
+  if (!ins) { await bump(env, 'try:' + ip); return json({ error: 'bad_code' }, 403, h); }
+  const D = { ins: priv.ins, notes: priv.notes || {} }, mats = (pub.mat || {})[ins.cls] || [];
+  return json({ rep: ecoReport(D, ins.cls, ins.id, mats) }, 200, h);
+}
 async function ecoleGet(url, env, h) {
   const id = url.searchParams.get('s') || '';
   if (!SCHOOLS.some(x => x[0] === id)) return json({ pub: null }, 200, h);
@@ -254,7 +310,22 @@ async function ecolePost(req, env, h) {
   if ((await count(env, 'try:' + ip)) >= 20) return json({ error: 'busy' }, 429, h);
   const d = await delegue(env, b.code);
   const sc = d && String(d.cls).indexOf('ecole:') === 0 ? SCHOOLS.find(x => 'ecole:' + x[0] === d.cls) : null;
-  if (!sc) { await bump(env, 'try:' + ip); return json({ error: 'bad_code' }, 403, h); }
+  if (!sc) {
+    const T = await teacherOf(env, b.code);
+    if (!T) { await bump(env, 'try:' + ip); return json({ error: 'bad_code' }, 403, h); }
+    const scT = SCHOOLS.find(x => x[0] === T.row.id) || [T.row.id, T.row.id], e = T.ens;
+    if (Array.isArray(b.ops)) {
+      if ((await bump(env, 'eco:' + e.code)) > 600) return json({ error: 'busy' }, 429, h);
+      const D = Object.assign({}, T.pub, { ins: T.priv.ins || [], notes: T.priv.notes || {}, ens: T.priv.ens || [] }); let n = 0;
+      b.ops.slice(0, 100).forEach(o => { if (ecoApply(D, o, e)) n++; });
+      const pub = Object.assign({}, T.pub, { ann: D.ann, docs: D.docs }), priv = Object.assign({}, T.priv, { notes: D.notes });
+      await env.DB.prepare('UPDATE ecole SET pub = ?, priv = ?, ts = ? WHERE id = ?').bind(JSON.stringify(pub), JSON.stringify(priv), Date.now(), T.row.id).run();
+      return json({ ok: true, applied: n }, 200, h);
+    }
+    const mineCls = c => (e.cours || []).some(x => x.indexOf(c + '#') === 0), notes = {};
+    Object.keys(T.priv.notes || {}).forEach(c => Object.keys(T.priv.notes[c] || {}).forEach(sid => { if ((e.cours || []).includes(c + '#' + sid)) { notes[c] = notes[c] || {}; notes[c][sid] = T.priv.notes[c][sid]; } }));
+    return json({ id: T.row.id, name: scT[1], role: 'ens', ens: { id: e.id, name: e.name, cours: e.cours || [] }, pub: T.pub, priv: { ins: (T.priv.ins || []).filter(x => x.st === 'ok' && mineCls(x.cls)).map(x => ({ id: x.id, insName: x.insName, cls: x.cls, st: x.st })), notes } }, 200, h);
+  }
   if (b.pub !== undefined || b.priv !== undefined) {
     const pub = JSON.stringify(b.pub || {}), priv = JSON.stringify(b.priv || {});
     if (pub.length > 100000 || priv.length > 100000) return json({ error: 'too_big' }, 413, h);
@@ -264,7 +335,7 @@ async function ecolePost(req, env, h) {
   }
   const r = await env.DB.prepare('SELECT pub, priv FROM ecole WHERE id = ?').bind(sc[0]).first();
   let pub = null, priv = null; try { pub = r && r.pub ? JSON.parse(r.pub) : null; priv = r && r.priv ? JSON.parse(r.priv) : null; } catch (e) {}
-  return json({ id: sc[0], name: sc[1], by: d.name, pub, priv }, 200, h);
+  return json({ id: sc[0], name: sc[1], role: 'ecole', by: d.name, pub, priv }, 200, h);
 }
 
 function same(a, b) { a = String(a || '').trim(); b = String(b || '').trim(); if (!b || a.length !== b.length) return false; let r = 0; for (let i = 0; i < a.length; i++) r |= a.charCodeAt(i) ^ b.charCodeAt(i); return r === 0; }
@@ -344,7 +415,7 @@ export default {
       if (!env.DB) { const k = Object.keys(env).find(x => env[x] && typeof env[x].prepare === 'function' && typeof env[x].batch === 'function'); if (k) env = Object.assign({}, env, { DB: env[k] }); }
       if (!env.DB) return json({ error: 'no_db', bindings: Object.keys(env).filter(x => !/KEY/.test(x)) }, 500, h);
       await init(env);
-      const api = ['/ask', '/ann', '/me', '/ecole'].includes(url.pathname) || url.pathname.startsWith('/auth/');
+      const api = ['/ask', '/ann', '/me', '/ecole', '/ecole/moi'].includes(url.pathname) || url.pathname.startsWith('/auth/');
       if (api && req.method === 'POST' && h['Access-Control-Allow-Origin'] === 'null') return json({ error: 'origin' }, 403, h);
       if (url.pathname === '/ask' && req.method === 'POST') return await ask(req, env, h);
       if (url.pathname === '/ann' && req.method === 'GET') return await annGet(url, env, h);
@@ -352,6 +423,7 @@ export default {
       if (url.pathname === '/me' && req.method === 'POST') return await me(req, env, h);
       if (url.pathname === '/ecole' && req.method === 'GET') return await ecoleGet(url, env, h);
       if (url.pathname === '/ecole' && req.method === 'POST') return await ecolePost(req, env, h);
+      if (url.pathname === '/ecole/moi' && req.method === 'POST') return await ecoleMoi(req, env, h);
       const am = url.pathname.match(/^\/auth\/(signup|login|me|save|logout|password)$/);
       if (am && req.method === 'POST') return await auth(req, env, h, am[1]);
       if (url.pathname === '/admin' && req.method === 'GET') return new Response(ADMIN_HTML, { headers: { 'Content-Type': 'text/html; charset=utf-8', 'X-Frame-Options': 'DENY', 'Cache-Control': 'no-store' } });
