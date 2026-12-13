@@ -6,7 +6,7 @@ function ecoVal(v, k) { if (Array.isArray(v)) return k === 'cc' ? v[0] : k === '
 function ecoNum(v) { if (v === '' || v == null) return null; const n = Number(String(v).replace(',', '.')); return isNaN(n) ? NaN : Math.max(0, Math.min(20, Math.round(n * 100) / 100)); }
 function ecoMoy(v, pond) { pond = pond || ECO_POND; let s = 0, w = 0; for (const c of pond) { const x = ecoVal(v, c[0]); if (x == null) return null; s += x * c[2]; w += c[2]; } return w ? Math.round(s / w * 100) / 100 : null; }
 // Règles de passage de l'établissement : seuil de validation, compensation (note éliminatoire), rattrapage plafonné, % de crédits pour passer avec dettes.
-const ECO_REGLE = { seuil: 10, comp: 1, elim: 7, plaf: 1, pass: 75 };
+const ECO_REGLE = { seuil: 10, comp: 1, elim: 7, plaf: 1, pass: 75, bloq: 0 };
 function ecoRegle(D) { return Object.assign({}, ECO_REGLE, D.regle || {}); }
 // Moyenne finale d'une matière : la note de rattrapage remplace la moyenne si elle est meilleure (plafonnée au seuil si la règle le dit).
 function ecoFinal(v, pond, R) { const m = ecoMoy(v, pond), r = ecoVal(v, 'rat'); if (r == null) return m; const r2 = R.plaf ? Math.min(r, R.seuil) : r; return m == null ? r2 : Math.max(m, r2); }
@@ -51,9 +51,9 @@ function ecoReport(D, cls, iid, mats, opt) {
   return { insName: ins.insName || '', mat: ins.mat || '', cls, sem, rows, gen: { moy: gm[me] == null ? null : gm[me], rank: gr.r[me] || null, n: gr.n, complete, crOk, crTot, dec } };
 }
 // Modification élémentaire. ens = enseignant connecté (null pour l'établissement) : il n'agit que sur ses matières.
-function ecoApply(D, op, ens) {
+function ecoApply(D, op, ens, who) {
   const mine = (cls, sid) => !ens || (ens.cours || []).some(c => sid ? c === cls + '#' + sid : c.indexOf(cls + '#') === 0);
-  const by = ens ? ens.name : '', k = op && op[0];
+  const by = ens ? ens.name : String(who || '').slice(0, 80), k = op && op[0];
   D.ann = D.ann || []; D.docs = D.docs || []; D.notes = D.notes || {};
   if (k === 'ann') { const a = op[1] || {}, tx = String(a.atext || '').trim().slice(0, 280); if (!tx || !a.cls || (a.cls === '*' ? !!ens : !mine(a.cls))) return false; D.ann.unshift({ id: a.id, ts: a.ts || Date.now(), cls: a.cls, atext: tx, by }); D.ann = D.ann.slice(0, 60); return true; }
   if (k === 'delAnn' || k === 'delDoc') { const L = k === 'delAnn' ? D.ann : D.docs, x = L.find(y => y.id === op[1]); if (!x || (ens && x.by !== by)) return false; L.splice(L.indexOf(x), 1); return true; }
@@ -67,6 +67,21 @@ function ecoApply(D, op, ens) {
   if (k === 'pond') { const key = String(op[1] || ''), p = key.split('#'), L = op[2]; if (p.length !== 2 || !mine(p[0], p[1]) || !Array.isArray(L) || !L.length || L.length > 6) return false;
     const seen = {}, out = []; for (const q of L) { const kk = String(q && q[0] || ''), nm = String(q && q[1] || '').trim().slice(0, 20), w = Math.round(Number(q && q[2])); if (!/^[a-z0-9]{1,8}$/.test(kk) || seen[kk] || !nm || !(w >= 1 && w <= 100)) return false; seen[kk] = 1; out.push([kk, nm, w]); }
     if (out.reduce((a, q) => a + q[2], 0) !== 100) return false; D.pond = D.pond || {}; D.pond[key] = out; return true; }
+  // Présences : un appel par classe, date et matière ; présent = pas d'entrée ; « _ » garde qui a fait l'appel.
+  if (k === 'pres') { const cls = String(op[1] || ''), dt = String(op[2] || ''), sid = String(op[3] || ''), iid = String(op[4]), v = op[5] || '';
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(dt) || !sid || !mine(cls, sid) || ['', 'P', 'A', 'R', 'J'].indexOf(v) < 0 || ecoPop(D, cls, sid).indexOf(iid) < 0) return false;
+    D.pres = D.pres || {}; const pk = cls + '#' + dt + '#' + sid, E = Object.assign({}, D.pres[pk]); if (v && v !== 'P') E[iid] = v; else delete E[iid]; E._ = { by: by || 'Administration', ts: Date.now() }; D.pres[pk] = E;
+    const ks = Object.keys(D.pres); if (ks.length > 3000) ks.sort((x, y) => x.split('#')[1].localeCompare(y.split('#')[1])).slice(0, ks.length - 3000).forEach(x => { delete D.pres[x]; }); return true; }
+  // Frais de scolarité : tranches par classe, paiements par étudiant. Un paiement n'est jamais effacé : il est annulé (qui, quand).
+  if (k === 'fraisConf' || k === 'pay' || k === 'delPay') { if (ens) return false; const F = D.frais = D.frais || {}; F.conf = F.conf || {}; F.pay = F.pay || {};
+    if (k === 'fraisConf') { const cls = String(op[1] || ''), L = op[2]; if (cls.indexOf('|') < 1 || !Array.isArray(L) || L.length > 8) return false; const out = [];
+      for (const x of L) { const lbl = String(x && x.lbl || '').trim().slice(0, 30), amt = Math.round(Number(x && x.amt)), due = String(x && x.due || ''); if (!lbl || !(amt >= 1 && amt <= 1e8) || !/^\d{4}-\d{2}-\d{2}$/.test(due)) return false; out.push({ lbl, amt, due }); }
+      if (out.length) F.conf[cls] = out; else delete F.conf[cls]; return true; }
+    const iid = String(op[1]); if (!(D.ins || []).some(x => String(x.id) === iid)) return false;
+    if (k === 'delPay') { const x = (F.pay[iid] || []).find(y => y.id === op[2] && !y.del); if (!x) return false; x.del = { by: by || 'Administration', ts: Date.now() }; return true; }
+    const p = op[2] || {}, amt = Math.round(Number(p.amt)), date = String(p.date || ''), mode = ['esp', 'mtn', 'om', 'bq', 'autre'].indexOf(p.mode) >= 0 ? p.mode : 'esp';
+    if (!(amt >= 1 && amt <= 1e8) || !/^\d{4}-\d{2}-\d{2}$/.test(date) || p.id == null) return false; const L = F.pay[iid] = F.pay[iid] || []; if (L.length >= 80 || L.some(x => x.id === p.id)) return false;
+    L.push({ id: p.id, amt, date, mode, ref: String(p.ref || '').trim().slice(0, 40), by: by || 'Administration', ts: Date.now() }); return true; }
   const ck = key => { const p = String(key || '').split('#'); return p.length === 2 && !!p[1] && mine(p[0], p[1]); };
   D.crs = D.crs || {};
   if (k === 'sec') { const key = op[1], x = op[2] || {}, nm = String(x.name || '').trim().slice(0, 40); if (!nm || !ck(key)) return false; const C = D.crs[key] = D.crs[key] || { secs: [] }; if (C.secs.length >= 20) return false; C.secs.push({ id: x.id, name: nm, items: [] }); return true; }
@@ -83,3 +98,14 @@ function ecoApply(D, op, ens) {
 }
 // Contenu visible par les étudiants à une date donnée (AAAA-MM-JJ) : ni masqué, ni programmé plus tard.
 function ecoVisible(it, today) { return !it.hid && !(it.from && it.from > today); }
+// Absences d'un étudiant (A non justifiée, R retard, J justifiée), les plus récentes d'abord.
+function ecoAbs(D, iid, nameOf) { const me = String(iid), c = { A: 0, R: 0, J: 0 }, rows = [];
+  Object.keys(D.pres || {}).forEach(k => { const v = (D.pres[k] || {})[me]; if (!c.hasOwnProperty(v)) return; const p = k.split('#'); c[v]++; rows.push({ date: p[1], cls: p[0], sid: p[2], name: nameOf ? nameOf(p[0], p[2]) : p[2], v }); });
+  rows.sort((a, b) => a.date < b.date ? 1 : a.date > b.date ? -1 : 0); return { n: c, rows: rows.slice(0, 40) }; }
+// Situation des frais d'un étudiant à une date (AAAA-MM-JJ) : payé, reste, tranches échues non couvertes = en retard.
+function ecoFees(D, ins, today) { const F = D.frais || {}, T = (((F.conf || {})[ins.cls]) || []).slice().sort((a, b) => String(a.due).localeCompare(String(b.due))), P = ((F.pay || {})[String(ins.id)]) || [];
+  const ok = P.filter(x => !x.del), total = T.reduce((a, x) => a + x.amt, 0), paid = ok.reduce((a, x) => a + x.amt, 0), dueNow = T.filter(x => x.due <= today).reduce((a, x) => a + x.amt, 0);
+  let cum = 0; const tr = T.map(x => { cum += x.amt; return { lbl: x.lbl, amt: x.amt, due: x.due, st: paid >= cum ? 'ok' : x.due <= today ? 'late' : 'next' }; });
+  return { on: T.length > 0, total, paid, rest: Math.max(0, total - paid), late: paid < dueNow, lateAmt: Math.max(0, dueNow - paid), tr, pays: P.slice().sort((a, b) => String(b.date).localeCompare(String(a.date))).slice(0, 30) }; }
+// Relevé bloqué : seulement si l'établissement l'a décidé (règle « bloq ») et qu'une tranche échue n'est pas payée.
+function ecoBloq(D, fees) { return !!ecoRegle(D).bloq && !!fees && !!fees.late; }
