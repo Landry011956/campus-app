@@ -8,9 +8,14 @@
 //   USER_DAILY (10)  IP_DAILY (150)  GLOBAL_DAILY (800)  ALLOWED_ORIGINS
 // Liaison base de données : D1 (n'importe quel nom de variable).
 // 4) comptes étudiants : téléphone ou email + mot de passe (/auth/...)
+// 5) espace établissement : codes école (créés dans /admin), données publiques
+//    (annonces, emplois du temps, documents) et privées (inscriptions) (/ecole)
 
 const CLASSES = [["y1-maths|L1", "Yaoundé I · Faculté des sciences · Mathématiques · L1"], ["y1-maths|L2", "Yaoundé I · Faculté des sciences · Mathématiques · L2"], ["y1-maths|L3", "Yaoundé I · Faculté des sciences · Mathématiques · L3"], ["y1-maths|M1", "Yaoundé I · Faculté des sciences · Mathématiques · M1"], ["y1-maths|M2", "Yaoundé I · Faculté des sciences · Mathématiques · M2"], ["y1-phys|L1", "Yaoundé I · Faculté des sciences · Physique · L1"], ["y1-phys|L2", "Yaoundé I · Faculté des sciences · Physique · L2"], ["y1-phys|L3", "Yaoundé I · Faculté des sciences · Physique · L3"], ["y1-phys|M1", "Yaoundé I · Faculté des sciences · Physique · M1"], ["y1-phys|M2", "Yaoundé I · Faculté des sciences · Physique · M2"], ["y1-info|L1", "Yaoundé I · Faculté des sciences · Informatique · L1"], ["y1-info|L2", "Yaoundé I · Faculté des sciences · Informatique · L2"], ["y1-info|L3", "Yaoundé I · Faculté des sciences · Informatique · L3"], ["y1-info|M1", "Yaoundé I · Faculté des sciences · Informatique · M1"], ["y1-info|M2", "Yaoundé I · Faculté des sciences · Informatique · M2"], ["y1-bio|L1", "Yaoundé I · Faculté des sciences · Biosciences · L1"], ["y1-bio|L2", "Yaoundé I · Faculté des sciences · Biosciences · L2"], ["y1-bio|L3", "Yaoundé I · Faculté des sciences · Biosciences · L3"], ["y1-bio|M1", "Yaoundé I · Faculté des sciences · Biosciences · M1"], ["y1-bio|M2", "Yaoundé I · Faculté des sciences · Biosciences · M2"], ["y1-chim|L1", "Yaoundé I · Faculté des sciences · Chimie · L1"], ["y1-chim|L2", "Yaoundé I · Faculté des sciences · Chimie · L2"], ["y1-chim|L3", "Yaoundé I · Faculté des sciences · Chimie · L3"], ["y1-chim|M1", "Yaoundé I · Faculté des sciences · Chimie · M1"], ["y1-chim|M2", "Yaoundé I · Faculté des sciences · Chimie · M2"], ["enspy-msp|Niveau 1", "ENSPY · Mathématiques et sciences physiques (MSP), niveaux 1 et 2 · Niveau 1"], ["enspy-msp|Niveau 2", "ENSPY · Mathématiques et sciences physiques (MSP), niveaux 1 et 2 · Niveau 2"], ["enspy-gi|Niveau 3", "ENSPY · Génie informatique (niveaux 3 à 5) · Niveau 3"], ["enspy-gi|Niveau 4", "ENSPY · Génie informatique (niveaux 3 à 5) · Niveau 4"], ["enspy-gi|Niveau 5", "ENSPY · Génie informatique (niveaux 3 à 5) · Niveau 5"], ["enspy-gc|Niveau 3", "ENSPY · Génie civil et urbain (niveaux 3 à 5) · Niveau 3"], ["enspy-gc|Niveau 4", "ENSPY · Génie civil et urbain (niveaux 3 à 5) · Niveau 4"], ["enspy-gc|Niveau 5", "ENSPY · Génie civil et urbain (niveaux 3 à 5) · Niveau 5"], ["enspy-ge|Niveau 3", "ENSPY · Génie électrique et télécommunications (niveaux 3 à 5) · Niveau 3"], ["enspy-ge|Niveau 4", "ENSPY · Génie électrique et télécommunications (niveaux 3 à 5) · Niveau 4"], ["enspy-ge|Niveau 5", "ENSPY · Génie électrique et télécommunications (niveaux 3 à 5) · Niveau 5"], ["enspy-gim|Niveau 3", "ENSPY · Génie industriel et mécanique (niveaux 3 à 5) · Niveau 3"], ["enspy-gim|Niveau 4", "ENSPY · Génie industriel et mécanique (niveaux 3 à 5) · Niveau 4"], ["enspy-gim|Niveau 5", "ENSPY · Génie industriel et mécanique (niveaux 3 à 5) · Niveau 5"], ["enspy-mai|Niveau 3", "ENSPY · Modélisation et applications industrielles (data science et IA) (niveaux 3 à 5) · Niveau 3"], ["enspy-mai|Niveau 4", "ENSPY · Modélisation et applications industrielles (data science et IA) (niveaux 3 à 5) · Niveau 4"], ["enspy-mai|Niveau 5", "ENSPY · Modélisation et applications industrielles (data science et IA) (niveaux 3 à 5) · Niveau 5"], ["enspy-met|Niveau 3", "ENSPY · Météorologie (niveaux 3 à 5) · Niveau 3"], ["enspy-met|Niveau 4", "ENSPY · Météorologie (niveaux 3 à 5) · Niveau 4"], ["enspy-met|Niveau 5", "ENSPY · Météorologie (niveaux 3 à 5) · Niveau 5"], ["ens-maths|Niveau 1", "ENS Yaoundé · Département de mathématiques · Niveau 1"], ["ens-maths|Niveau 2", "ENS Yaoundé · Département de mathématiques · Niveau 2"], ["ens-maths|Niveau 3", "ENS Yaoundé · Département de mathématiques · Niveau 3"], ["ens-maths|Niveau 4", "ENS Yaoundé · Département de mathématiques · Niveau 4"], ["ens-maths|Niveau 5", "ENS Yaoundé · Département de mathématiques · Niveau 5"], ["ens-phys|Niveau 1", "ENS Yaoundé · Département de physique · Niveau 1"], ["ens-phys|Niveau 2", "ENS Yaoundé · Département de physique · Niveau 2"], ["ens-phys|Niveau 3", "ENS Yaoundé · Département de physique · Niveau 3"], ["ens-phys|Niveau 4", "ENS Yaoundé · Département de physique · Niveau 4"], ["ens-phys|Niveau 5", "ENS Yaoundé · Département de physique · Niveau 5"], ["ens-info|Niveau 1", "ENS Yaoundé · Département d’informatique · Niveau 1"], ["ens-info|Niveau 2", "ENS Yaoundé · Département d’informatique · Niveau 2"], ["ens-info|Niveau 3", "ENS Yaoundé · Département d’informatique · Niveau 3"], ["ens-info|Niveau 4", "ENS Yaoundé · Département d’informatique · Niveau 4"], ["ens-info|Niveau 5", "ENS Yaoundé · Département d’informatique · Niveau 5"], ["ens-bio|Niveau 1", "ENS Yaoundé · Département de biosciences · Niveau 1"], ["ens-bio|Niveau 2", "ENS Yaoundé · Département de biosciences · Niveau 2"], ["ens-bio|Niveau 3", "ENS Yaoundé · Département de biosciences · Niveau 3"], ["ens-bio|Niveau 4", "ENS Yaoundé · Département de biosciences · Niveau 4"], ["ens-bio|Niveau 5", "ENS Yaoundé · Département de biosciences · Niveau 5"], ["ens-chim|Niveau 1", "ENS Yaoundé · Département de chimie · Niveau 1"], ["ens-chim|Niveau 2", "ENS Yaoundé · Département de chimie · Niveau 2"], ["ens-chim|Niveau 3", "ENS Yaoundé · Département de chimie · Niveau 3"], ["ens-chim|Niveau 4", "ENS Yaoundé · Département de chimie · Niveau 4"], ["ens-chim|Niveau 5", "ENS Yaoundé · Département de chimie · Niveau 5"], ["dla-maths|L1", "Douala · Faculté des sciences · Mathématiques · L1"], ["dla-maths|L2", "Douala · Faculté des sciences · Mathématiques · L2"], ["dla-maths|L3", "Douala · Faculté des sciences · Mathématiques · L3"], ["dla-maths|M1", "Douala · Faculté des sciences · Mathématiques · M1"], ["dla-maths|M2", "Douala · Faculté des sciences · Mathématiques · M2"], ["dla-phys|L1", "Douala · Faculté des sciences · Physique · L1"], ["dla-phys|L2", "Douala · Faculté des sciences · Physique · L2"], ["dla-phys|L3", "Douala · Faculté des sciences · Physique · L3"], ["dla-phys|M1", "Douala · Faculté des sciences · Physique · M1"], ["dla-phys|M2", "Douala · Faculté des sciences · Physique · M2"], ["dla-info|L1", "Douala · Faculté des sciences · Informatique · L1"], ["dla-info|L2", "Douala · Faculté des sciences · Informatique · L2"], ["dla-info|L3", "Douala · Faculté des sciences · Informatique · L3"], ["dla-info|M1", "Douala · Faculté des sciences · Informatique · M1"], ["dla-info|M2", "Douala · Faculté des sciences · Informatique · M2"], ["dla-bio|L1", "Douala · Faculté des sciences · Biosciences · L1"], ["dla-bio|L2", "Douala · Faculté des sciences · Biosciences · L2"], ["dla-bio|L3", "Douala · Faculté des sciences · Biosciences · L3"], ["dla-bio|M1", "Douala · Faculté des sciences · Biosciences · M1"], ["dla-bio|M2", "Douala · Faculté des sciences · Biosciences · M2"], ["dla-chim|L1", "Douala · Faculté des sciences · Chimie · L1"], ["dla-chim|L2", "Douala · Faculté des sciences · Chimie · L2"], ["dla-chim|L3", "Douala · Faculté des sciences · Chimie · L3"], ["dla-chim|M1", "Douala · Faculté des sciences · Chimie · M1"], ["dla-chim|M2", "Douala · Faculté des sciences · Chimie · M2"]];
 const CLASS_KEYS = new Set(CLASSES.map(c => c[0]));
+const SCHOOLS = [['isd', 'Institut supérieur de démonstration (exemple)']];
+const SCHOOL_CLASSES = SCHOOLS.map(x => ['ecole:' + x[0], 'Établissement · ' + x[1]]);
+const ADMIN_KEYS = new Set(CLASS_KEYS); SCHOOL_CLASSES.forEach(c => ADMIN_KEYS.add(c[0]));
 const DEFAULT_ORIGINS = 'https://landry011956.github.io,http://localhost:8000,http://127.0.0.1:8000';
 
 const SYSTEM = `Tu es l'assistant d'étude de Campus, une application pour les étudiants des universités et grandes écoles du Cameroun (Université de Yaoundé I, ENSPY, ENS Yaoundé, Université de Douala).
@@ -32,7 +37,8 @@ async function init(env) {
     env.DB.prepare('CREATE INDEX IF NOT EXISTS ann_cls ON ann (cls, ts)'),
     env.DB.prepare('CREATE TABLE IF NOT EXISTS users (id INTEGER PRIMARY KEY AUTOINCREMENT, phone TEXT UNIQUE, name TEXT, salt TEXT, hash TEXT, data TEXT, created INTEGER, seen INTEGER)'),
     env.DB.prepare('CREATE TABLE IF NOT EXISTS sessions (token TEXT PRIMARY KEY, uid INTEGER, created INTEGER)'),
-    env.DB.prepare('CREATE INDEX IF NOT EXISTS sessions_uid ON sessions (uid)')
+    env.DB.prepare('CREATE INDEX IF NOT EXISTS sessions_uid ON sessions (uid)'),
+    env.DB.prepare('CREATE TABLE IF NOT EXISTS ecole (id TEXT PRIMARY KEY, pub TEXT, priv TEXT, ts INTEGER)')
   ]).catch(e => { ready = null; throw e; });
   return ready;
 }
@@ -235,6 +241,32 @@ async function me(req, env, h) {
   return json({ cls: d.cls, label: c ? c[1] : d.cls, name: d.name }, 200, h);
 }
 
+async function ecoleGet(url, env, h) {
+  const id = url.searchParams.get('s') || '';
+  if (!SCHOOLS.some(x => x[0] === id)) return json({ pub: null }, 200, h);
+  const r = await env.DB.prepare('SELECT pub FROM ecole WHERE id = ?').bind(id).first();
+  let pub = null; try { pub = r && r.pub ? JSON.parse(r.pub) : null; } catch (e) {}
+  return json({ pub }, 200, Object.assign({ 'Cache-Control': 'no-store' }, h));
+}
+async function ecolePost(req, env, h) {
+  let b; try { b = await req.json(); } catch (e) { return json({ error: 'bad_request' }, 400, h); }
+  const ip = req.headers.get('CF-Connecting-IP') || '?';
+  if ((await count(env, 'try:' + ip)) >= 20) return json({ error: 'busy' }, 429, h);
+  const d = await delegue(env, b.code);
+  const sc = d && String(d.cls).indexOf('ecole:') === 0 ? SCHOOLS.find(x => 'ecole:' + x[0] === d.cls) : null;
+  if (!sc) { await bump(env, 'try:' + ip); return json({ error: 'bad_code' }, 403, h); }
+  if (b.pub !== undefined || b.priv !== undefined) {
+    const pub = JSON.stringify(b.pub || {}), priv = JSON.stringify(b.priv || {});
+    if (pub.length > 100000 || priv.length > 100000) return json({ error: 'too_big' }, 413, h);
+    if ((await bump(env, 'eco:' + d.code)) > 300) return json({ error: 'busy' }, 429, h);
+    await env.DB.prepare('INSERT INTO ecole (id, pub, priv, ts) VALUES (?, ?, ?, ?) ON CONFLICT (id) DO UPDATE SET pub = excluded.pub, priv = excluded.priv, ts = excluded.ts').bind(sc[0], pub, priv, Date.now()).run();
+    return json({ ok: true }, 200, h);
+  }
+  const r = await env.DB.prepare('SELECT pub, priv FROM ecole WHERE id = ?').bind(sc[0]).first();
+  let pub = null, priv = null; try { pub = r && r.pub ? JSON.parse(r.pub) : null; priv = r && r.priv ? JSON.parse(r.priv) : null; } catch (e) {}
+  return json({ id: sc[0], name: sc[1], by: d.name, pub, priv }, 200, h);
+}
+
 function same(a, b) { a = String(a || '').trim(); b = String(b || '').trim(); if (!b || a.length !== b.length) return false; let r = 0; for (let i = 0; i < a.length; i++) r |= a.charCodeAt(i) ^ b.charCodeAt(i); return r === 0; }
 function newCode() { const A = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; const v = crypto.getRandomValues(new Uint8Array(8)); return Array.from(v, x => A[x % A.length]).join(''); }
 
@@ -244,7 +276,7 @@ async function admin(req, env) {
   if ((await count(env, 'adm:' + ip)) >= 10) return json({ error: 'busy' }, 429);
   if (!same(b.key, env.ADMIN_KEY)) { await bump(env, 'adm:' + ip); return json({ error: 'bad_key' }, 403); }
   if (b.action === 'create') {
-    if (!CLASS_KEYS.has(b.cls)) return json({ error: 'bad_class' }, 400);
+    if (!ADMIN_KEYS.has(b.cls)) return json({ error: 'bad_class' }, 400);
     const code = newCode(), name = String(b.name || '').trim().slice(0, 60) || 'Délégué';
     await env.DB.prepare('INSERT INTO delegues (code, cls, name, created) VALUES (?, ?, ?, ?)').bind(code, b.cls, name, Date.now()).run();
     return json({ code });
@@ -274,7 +306,7 @@ const ADMIN_HTML = `<!doctype html><html lang="fr"><head><meta charset="utf-8"><
 <h1>Campus · administration</h1>
 <label for="k">Clé administrateur</label><input id="k" type="password" autocomplete="current-password">
 <button id="load">Afficher les codes</button>
-<h2>Nouveau délégué</h2>
+<h2>Nouveau délégué ou établissement</h2><p style="font-size:13px;color:#4A5A51">Pour un établissement, choisis « Établissement · … » dans la liste : le code ouvre l\x27Espace établissement de l\x27application.</p>
 <label for="cls">Classe</label><select id="cls"></select>
 <label for="nm">Nom affiché sous les annonces</label><input id="nm" placeholder="ex. Délégué MSP 1, groupe A">
 <button id="add">Créer le code</button>
@@ -288,7 +320,7 @@ const ADMIN_HTML = `<!doctype html><html lang="fr"><head><meta charset="utf-8"><
 <button id="rst">Créer un mot de passe provisoire</button>
 <table><thead><tr><th>Téléphone / email</th><th>Nom</th><th>Classe</th><th>Inscrit le</th></tr></thead><tbody id="users"></tbody></table>
 <script>
-const C=${JSON.stringify(CLASSES)};const L=Object.fromEntries(C);const $=id=>document.getElementById(id);
+const C=${JSON.stringify(CLASSES.concat(SCHOOL_CLASSES))};const L=Object.fromEntries(C);const $=id=>document.getElementById(id);
 C.forEach(c=>{const o=document.createElement('option');o.value=c[0];o.textContent=c[1];$('cls').appendChild(o);});
 async function api(b){b.key=$('k').value;const r=await fetch('/admin/api',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)});return r.json();}
 function say(t){$('msg').hidden=false;$('msg').textContent=t;}
@@ -312,12 +344,14 @@ export default {
       if (!env.DB) { const k = Object.keys(env).find(x => env[x] && typeof env[x].prepare === 'function' && typeof env[x].batch === 'function'); if (k) env = Object.assign({}, env, { DB: env[k] }); }
       if (!env.DB) return json({ error: 'no_db', bindings: Object.keys(env).filter(x => !/KEY/.test(x)) }, 500, h);
       await init(env);
-      const api = ['/ask', '/ann', '/me'].includes(url.pathname) || url.pathname.startsWith('/auth/');
+      const api = ['/ask', '/ann', '/me', '/ecole'].includes(url.pathname) || url.pathname.startsWith('/auth/');
       if (api && req.method === 'POST' && h['Access-Control-Allow-Origin'] === 'null') return json({ error: 'origin' }, 403, h);
       if (url.pathname === '/ask' && req.method === 'POST') return await ask(req, env, h);
       if (url.pathname === '/ann' && req.method === 'GET') return await annGet(url, env, h);
       if (url.pathname === '/ann' && req.method === 'POST') return await annPost(req, env, h);
       if (url.pathname === '/me' && req.method === 'POST') return await me(req, env, h);
+      if (url.pathname === '/ecole' && req.method === 'GET') return await ecoleGet(url, env, h);
+      if (url.pathname === '/ecole' && req.method === 'POST') return await ecolePost(req, env, h);
       const am = url.pathname.match(/^\/auth\/(signup|login|me|save|logout|password)$/);
       if (am && req.method === 'POST') return await auth(req, env, h, am[1]);
       if (url.pathname === '/admin' && req.method === 'GET') return new Response(ADMIN_HTML, { headers: { 'Content-Type': 'text/html; charset=utf-8', 'X-Frame-Options': 'DENY', 'Cache-Control': 'no-store' } });

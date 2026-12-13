@@ -69,7 +69,7 @@ window.DCLogic=class extends P.Component{render(){if(!TPL)TPL=document.getElemen
 open(OUT+'/runtime.js','w',encoding='utf-8').write(runtime)
 open(OUT+'/app.js','w',encoding='utf-8').write(logic)
 boot=r"""(function(){
-var KEY='campus-test-v1', KEEP=['lang','pid','level','tasks','dl','marks','ann','fcReview','aiLeft','aiDone','autoDone','mi','grp','sgrp','parc','chat','aiMax','delegCode','delegCls','delegLabel','delegName'];
+var KEY='campus-test-v1', KEEP=['lang','pid','level','tasks','dl','marks','ann','fcReview','aiLeft','aiDone','autoDone','mi','grp','sgrp','parc','chat','aiMax','delegCode','delegCls','delegLabel','delegName','eco','ecoAuth','ecoCode','ecoLive','ecoPrev'];
 var dm=Component.prototype.componentDidMount, du=Component.prototype.componentDidUpdate;
 var AK='campus-auth', API=window.CAMPUS_API||'', lastSync='', syncT=null; window.CAMPUS_KEEP=KEEP;
 function syncNow(c,body){fetch(API+'/auth/save',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}).then(function(r){if(r.status===401){c.setState({authTok:'',authName:'',authPhone:'',authMode:'login',screen:'account',wasStarted:true});}}).catch(function(){lastSync='';});}
