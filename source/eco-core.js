@@ -17,12 +17,28 @@ function ecoCalc(D, cls, mats, ids) {
   const gr = ecoRank(gm); out.g = { moy: gm, rank: gr.r, n: gr.n };
   return out;
 }
-function ecoReport(D, cls, iid, mats) {
-  const me = String(iid), ids = (D.ins || []).filter(x => x.cls === cls && x.st === 'ok').map(x => String(x.id));
-  const c = ecoCalc(D, cls, mats, ids), ins = (D.ins || []).find(x => String(x.id) === me) || {};
-  const rows = mats.map(m => { const v = ((((D.notes || {})[cls] || {})[m[0]]) || {})[me] || null, k = c.m[m[0]]; return { sid: m[0], name: m[1], cr: m[2], comps: ecoPond(D, cls, m[0]).map(q => ({ k: q[0], name: q[1], w: q[2], v: ecoVal(v, q[0]) })), moy: k.moy[me], rank: k.rank[me] || null, n: k.n }; });
+// Semestre d'une matière [sid, nom, crédits, semestre] (1 par défaut).
+function ecoSem(m) { return m && (m[3] === 2 || m[3] === '2') ? 2 : 1; }
+// Étudiants classés dans une matière : ceux de la classe + ceux qui la suivent hors classe (options, rattrapages).
+function ecoPop(D, cls, sid) { const k = cls + '#' + sid; return (D.ins || []).filter(x => x.st === 'ok' && (x.cls === cls || (x.extra || []).indexOf(k) >= 0)).map(x => String(x.id)); }
+function ecoSubj(D, cls, sid, cache) { const k = cls + '#' + sid; if (cache && cache[k]) return cache[k];
+  const N = (((D.notes || {})[cls] || {})[sid]) || {}, pd = ecoPond(D, cls, sid), mm = {}; ecoPop(D, cls, sid).forEach(i => { mm[i] = ecoMoy(N[i], pd); });
+  const rk = ecoRank(mm), r = { moy: mm, rank: rk.r, n: rk.n }; if (cache) cache[k] = r; return r; }
+// Matières d'un étudiant : celles de sa classe + ses matières hors classe ; sem = 1 ou 2 pour un semestre, 0 pour l'année.
+function ecoMatsFor(ins, matsOf, sem) {
+  const own = (matsOf(ins.cls) || []).map(m => [m[0], m[1], m[2], ecoSem(m), ins.cls]);
+  const ex = (ins.extra || []).map(k => { const p = String(k).split('#'), m = (matsOf(p[0]) || []).find(y => y[0] === p[1]); return m && p[0] !== ins.cls ? [m[0], m[1], m[2], ecoSem(m), p[0]] : null; }).filter(Boolean);
+  return own.concat(ex).filter(m => !sem || m[3] === sem);
+}
+function ecoReport(D, cls, iid, mats, opt) {
+  opt = opt || {}; const sem = Number(opt.sem) || 0, matsOf = opt.matsOf || (c => c === cls ? mats : ((D.mat || {})[c] || [])), cache = {};
+  const me = String(iid), cl = (D.ins || []).filter(x => x.cls === cls && x.st === 'ok'), ins = (D.ins || []).find(x => String(x.id) === me) || { cls, extra: [] };
+  const gen = x => { let s = 0, c = 0; ecoMatsFor(x, matsOf, sem).forEach(m => { const v = ecoSubj(D, m[4], m[0], cache).moy[String(x.id)]; if (v != null) { s += v * m[2]; c += m[2]; } }); return c ? Math.round(s / c * 100) / 100 : null; };
+  const gm = {}; cl.forEach(x => { gm[String(x.id)] = gen(x); }); const gr = ecoRank(gm);
+  const rows = ecoMatsFor(Object.assign({}, ins, { cls }), matsOf, sem).map(m => { const c2 = m[4], S = ecoSubj(D, c2, m[0], cache), v = ((((D.notes || {})[c2] || {})[m[0]]) || {})[me] || null;
+    return { sid: m[0], name: m[1], cr: m[2], sem: m[3], cls: c2, extra: c2 !== cls, comps: ecoPond(D, c2, m[0]).map(q => ({ k: q[0], name: q[1], w: q[2], v: ecoVal(v, q[0]) })), moy: S.moy[me] == null ? null : S.moy[me], rank: S.rank[me] || null, n: S.n }; });
   const done = rows.filter(r => r.moy != null);
-  return { insName: ins.insName || '', cls, rows, gen: { moy: c.g.moy[me], rank: c.g.rank[me] || null, n: c.g.n, complete: rows.length > 0 && done.length === rows.length, crOk: done.filter(r => r.moy >= 10).reduce((a, r) => a + r.cr, 0), crTot: rows.reduce((a, r) => a + r.cr, 0) } };
+  return { insName: ins.insName || '', cls, sem, rows, gen: { moy: gm[me] == null ? null : gm[me], rank: gr.r[me] || null, n: gr.n, complete: rows.length > 0 && done.length === rows.length, crOk: done.filter(r => r.moy >= 10).reduce((a, r) => a + r.cr, 0), crTot: rows.reduce((a, r) => a + r.cr, 0) } };
 }
 // Modification élémentaire. ens = enseignant connecté (null pour l'établissement) : il n'agit que sur ses matières.
 function ecoApply(D, op, ens) {
@@ -34,7 +50,7 @@ function ecoApply(D, op, ens) {
   if (k === 'doc') { const d = op[1] || {}, ti = String(d.dtitle || '').trim().slice(0, 100), u = String(d.url || '').trim(); if (!ti || !d.cls || !mine(d.cls, d.sid || '') || (ens && !d.sid)) return false; if (u && !/^https:\/\/\S+$/.test(u)) return false;
     D.docs.push({ id: d.id, cls: d.cls, sid: d.sid || '', kind: ['cours', 'td', 'sujet'].indexOf(d.kind) >= 0 ? d.kind : 'td', dtitle: ti, url: u.slice(0, 400), by }); return true; }
   if (k === 'note') { const cls = op[1], sid = op[2], iid = String(op[3]), key = String(op[4] || ''), n = ecoNum(op[5]); if (!mine(cls, sid) || Number.isNaN(n) || !ecoPond(D, cls, sid).some(q => q[0] === key)) return false;
-    if (!(D.ins || []).some(x => String(x.id) === iid && x.cls === cls)) return false;
+    if (!(D.ins || []).some(x => String(x.id) === iid && (x.cls === cls || (x.extra || []).indexOf(cls + '#' + sid) >= 0))) return false;
     D.notes[cls] = D.notes[cls] || {}; D.notes[cls][sid] = D.notes[cls][sid] || {}; const cur = D.notes[cls][sid][iid], o = Array.isArray(cur) ? { cc: cur[0], ex: cur[1] } : Object.assign({}, cur || {}); o[key] = n; D.notes[cls][sid][iid] = o; return true; }
   if (k === 'pond') { const key = String(op[1] || ''), p = key.split('#'), L = op[2]; if (p.length !== 2 || !mine(p[0], p[1]) || !Array.isArray(L) || !L.length || L.length > 6) return false;
     const seen = {}, out = []; for (const q of L) { const kk = String(q && q[0] || ''), nm = String(q && q[1] || '').trim().slice(0, 20), w = Math.round(Number(q && q[2])); if (!/^[a-z0-9]{1,8}$/.test(kk) || seen[kk] || !nm || !(w >= 1 && w <= 100)) return false; seen[kk] = 1; out.push([kk, nm, w]); }
@@ -43,8 +59,9 @@ function ecoApply(D, op, ens) {
   D.crs = D.crs || {};
   if (k === 'sec') { const key = op[1], x = op[2] || {}, nm = String(x.name || '').trim().slice(0, 40); if (!nm || !ck(key)) return false; const C = D.crs[key] = D.crs[key] || { secs: [] }; if (C.secs.length >= 20) return false; C.secs.push({ id: x.id, name: nm, items: [] }); return true; }
   if (k === 'delSec') { const C = D.crs[op[1]]; if (!C || !ck(op[1])) return false; C.secs = C.secs.filter(x => x.id !== op[2]); return true; }
-  if (k === 'item' || k === 'delItem') { const C = D.crs[op[1]]; if (!C || !ck(op[1])) return false; const sec = C.secs.find(y => y.id === op[2]); if (!sec) return false;
+  if (k === 'item' || k === 'delItem' || k === 'itemSet') { const C = D.crs[op[1]]; if (!C || !ck(op[1])) return false; const sec = C.secs.find(y => y.id === op[2]); if (!sec) return false;
     if (k === 'delItem') { sec.items = sec.items.filter(y => y.id !== op[3]); return true; }
+    if (k === 'itemSet') { const it = sec.items.find(y => y.id === op[3]), x = op[4] || {}; if (!it) return false; const f = String(x.from || ''); if (f && !/^\d{4}-\d{2}-\d{2}$/.test(f)) return false; it.hid = !!x.hid; if (f) it.from = f; else delete it.from; return true; }
     const x = op[3] || {}, ti = String(x.title || '').trim().slice(0, 100); if (!ti || sec.items.length >= 50) return false;
     if (x.kind === 'link') { if (!/^https:\/\/\S+$/.test(String(x.url || ''))) return false; sec.items.push({ id: x.id, kind: 'link', title: ti, url: String(x.url).slice(0, 400), ts: x.ts || Date.now(), by }); return true; }
     if (x.kind === 'file') { const dataOk = typeof x.data === 'string' && x.data.indexOf('data:') === 0 && x.data.length < 600000; if (!x.fid && !dataOk) return false;
@@ -52,3 +69,5 @@ function ecoApply(D, op, ens) {
     return false; }
   return false;
 }
+// Contenu visible par les étudiants à une date donnée (AAAA-MM-JJ) : ni masqué, ni programmé plus tard.
+function ecoVisible(it, today) { return !it.hid && !(it.from && it.from > today); }
