@@ -44,7 +44,9 @@ async function init(env) {
     env.DB.prepare('CREATE TABLE IF NOT EXISTS ecole (id TEXT PRIMARY KEY, pub TEXT, priv TEXT, ts INTEGER)'),
     env.DB.prepare('CREATE TABLE IF NOT EXISTS fichiers (id TEXT PRIMARY KEY, ecole TEXT, name TEXT, mime TEXT, size INTEGER, data BLOB, ts INTEGER)'),
     env.DB.prepare('CREATE TABLE IF NOT EXISTS ecopw (k TEXT PRIMARY KEY, salt TEXT, hash TEXT, ts INTEGER)'),
-    env.DB.prepare('CREATE TABLE IF NOT EXISTS ecosess (token TEXT PRIMARY KEY, cred TEXT, created INTEGER)')
+    env.DB.prepare('CREATE TABLE IF NOT EXISTS ecosess (token TEXT PRIMARY KEY, cred TEXT, created INTEGER)'),
+    env.DB.prepare('CREATE TABLE IF NOT EXISTS releves (code TEXT PRIMARY KEY, k TEXT, snap TEXT, ts INTEGER)'),
+    env.DB.prepare('CREATE INDEX IF NOT EXISTS releves_k ON releves (k)')
   ]).catch(e => { ready = null; throw e; });
   return ready;
 }
@@ -254,6 +256,11 @@ function ecoPond(D, cls, sid) { const p = (D.pond || {})[cls + '#' + sid]; retur
 function ecoVal(v, k) { if (Array.isArray(v)) return k === 'cc' ? v[0] : k === 'ex' ? v[1] : null; return v && v[k] != null ? v[k] : null; }
 function ecoNum(v) { if (v === '' || v == null) return null; const n = Number(String(v).replace(',', '.')); return isNaN(n) ? NaN : Math.max(0, Math.min(20, Math.round(n * 100) / 100)); }
 function ecoMoy(v, pond) { pond = pond || ECO_POND; let s = 0, w = 0; for (const c of pond) { const x = ecoVal(v, c[0]); if (x == null) return null; s += x * c[2]; w += c[2]; } return w ? Math.round(s / w * 100) / 100 : null; }
+// Règles de passage de l'établissement : seuil de validation, compensation (note éliminatoire), rattrapage plafonné, % de crédits pour passer avec dettes.
+const ECO_REGLE = { seuil: 10, comp: 1, elim: 7, plaf: 1, pass: 75 };
+function ecoRegle(D) { return Object.assign({}, ECO_REGLE, D.regle || {}); }
+// Moyenne finale d'une matière : la note de rattrapage remplace la moyenne si elle est meilleure (plafonnée au seuil si la règle le dit).
+function ecoFinal(v, pond, R) { const m = ecoMoy(v, pond), r = ecoVal(v, 'rat'); if (r == null) return m; const r2 = R.plaf ? Math.min(r, R.seuil) : r; return m == null ? r2 : Math.max(m, r2); }
 function ecoRank(map) {
   const v = Object.keys(map).filter(k => map[k] != null).map(k => [k, map[k]]).sort((a, b) => b[1] - a[1]);
   const r = {}; v.forEach((x, i) => { r[x[0]] = i > 0 && x[1] === v[i - 1][1] ? r[v[i - 1][0]] : i + 1; });
@@ -270,9 +277,9 @@ function ecoCalc(D, cls, mats, ids) {
 function ecoSem(m) { return m && (m[3] === 2 || m[3] === '2') ? 2 : 1; }
 // Étudiants classés dans une matière : ceux de la classe + ceux qui la suivent hors classe (options, rattrapages).
 function ecoPop(D, cls, sid) { const k = cls + '#' + sid; return (D.ins || []).filter(x => x.st === 'ok' && (x.cls === cls || (x.extra || []).indexOf(k) >= 0)).map(x => String(x.id)); }
-function ecoSubj(D, cls, sid, cache) { const k = cls + '#' + sid; if (cache && cache[k]) return cache[k];
-  const N = (((D.notes || {})[cls] || {})[sid]) || {}, pd = ecoPond(D, cls, sid), mm = {}; ecoPop(D, cls, sid).forEach(i => { mm[i] = ecoMoy(N[i], pd); });
-  const rk = ecoRank(mm), r = { moy: mm, rank: rk.r, n: rk.n }; if (cache) cache[k] = r; return r; }
+function ecoSubj(D, cls, sid, cache, pubOnly) { const k = cls + '#' + sid + (pubOnly ? '#p' : ''); if (cache && cache[k]) return cache[k];
+  const unpub = !!pubOnly && !(D.npub || {})[cls + '#' + sid], N = unpub ? {} : ((((D.notes || {})[cls] || {})[sid]) || {}), pd = ecoPond(D, cls, sid), R = ecoRegle(D), mm = {}; ecoPop(D, cls, sid).forEach(i => { mm[i] = ecoFinal(N[i], pd, R); });
+  const rk = ecoRank(mm), r = { moy: mm, rank: rk.r, n: rk.n, unpub }; if (cache) cache[k] = r; return r; }
 // Matières d'un étudiant : celles de sa classe + ses matières hors classe ; sem = 1 ou 2 pour un semestre, 0 pour l'année.
 function ecoMatsFor(ins, matsOf, sem) {
   const own = (matsOf(ins.cls) || []).map(m => [m[0], m[1], m[2], ecoSem(m), ins.cls]);
@@ -280,14 +287,19 @@ function ecoMatsFor(ins, matsOf, sem) {
   return own.concat(ex).filter(m => !sem || m[3] === sem);
 }
 function ecoReport(D, cls, iid, mats, opt) {
-  opt = opt || {}; const sem = Number(opt.sem) || 0, matsOf = opt.matsOf || (c => c === cls ? mats : ((D.mat || {})[c] || [])), cache = {};
+  opt = opt || {}; const sem = Number(opt.sem) || 0, po = !!opt.pubOnly, matsOf = opt.matsOf || (c => c === cls ? mats : ((D.mat || {})[c] || [])), cache = {}, R = ecoRegle(D);
   const me = String(iid), cl = (D.ins || []).filter(x => x.cls === cls && x.st === 'ok'), ins = (D.ins || []).find(x => String(x.id) === me) || { cls, extra: [] };
-  const gen = x => { let s = 0, c = 0; ecoMatsFor(x, matsOf, sem).forEach(m => { const v = ecoSubj(D, m[4], m[0], cache).moy[String(x.id)]; if (v != null) { s += v * m[2]; c += m[2]; } }); return c ? Math.round(s / c * 100) / 100 : null; };
+  const wavg = L => { let s = 0, c = 0; L.forEach(x => { if (x[0] != null) { s += x[0] * x[1]; c += x[1]; } }); return c ? Math.round(s / c * 100) / 100 : null; };
+  const gen = x => wavg(ecoMatsFor(x, matsOf, sem).map(m => [ecoSubj(D, m[4], m[0], cache, po).moy[String(x.id)], m[2]]));
   const gm = {}; cl.forEach(x => { gm[String(x.id)] = gen(x); }); const gr = ecoRank(gm);
-  const rows = ecoMatsFor(Object.assign({}, ins, { cls }), matsOf, sem).map(m => { const c2 = m[4], S = ecoSubj(D, c2, m[0], cache), v = ((((D.notes || {})[c2] || {})[m[0]]) || {})[me] || null;
-    return { sid: m[0], name: m[1], cr: m[2], sem: m[3], cls: c2, extra: c2 !== cls, comps: ecoPond(D, c2, m[0]).map(q => ({ k: q[0], name: q[1], w: q[2], v: ecoVal(v, q[0]) })), moy: S.moy[me] == null ? null : S.moy[me], rank: S.rank[me] || null, n: S.n }; });
-  const done = rows.filter(r => r.moy != null);
-  return { insName: ins.insName || '', cls, sem, rows, gen: { moy: gm[me] == null ? null : gm[me], rank: gr.r[me] || null, n: gr.n, complete: rows.length > 0 && done.length === rows.length, crOk: done.filter(r => r.moy >= 10).reduce((a, r) => a + r.cr, 0), crTot: rows.reduce((a, r) => a + r.cr, 0) } };
+  const all = ecoMatsFor(Object.assign({}, ins, { cls }), matsOf, 0).map(m => { const c2 = m[4], S = ecoSubj(D, c2, m[0], cache, po), v = S.unpub ? null : (((((D.notes || {})[c2] || {})[m[0]]) || {})[me] || null);
+    return { sid: m[0], name: m[1], cr: m[2], sem: m[3], cls: c2, extra: c2 !== cls, unpub: S.unpub, rat: ecoVal(v, 'rat'), comps: ecoPond(D, c2, m[0]).map(q => ({ k: q[0], name: q[1], w: q[2], v: ecoVal(v, q[0]) })), moy: S.moy[me] == null ? null : S.moy[me], rank: S.rank[me] || null, n: S.n }; });
+  const semMoy = { 1: wavg(all.filter(r => r.sem === 1).map(r => [r.moy, r.cr])), 2: wavg(all.filter(r => r.sem === 2).map(r => [r.moy, r.cr])) };
+  all.forEach(r => { r.st = r.moy == null ? null : r.moy >= R.seuil ? 'V' : (R.comp && r.moy >= R.elim && semMoy[r.sem] != null && semMoy[r.sem] >= R.seuil) ? 'C' : 'NV'; });
+  const rows = all.filter(r => !sem || r.sem === sem), done = rows.filter(r => r.moy != null), complete = rows.length > 0 && done.length === rows.length;
+  const crOk = rows.filter(r => r.st === 'V' || r.st === 'C').reduce((a, r) => a + r.cr, 0), crTot = rows.reduce((a, r) => a + r.cr, 0);
+  const dec = !sem && complete ? (crOk >= crTot ? 'adm' : crOk * 100 >= R.pass * crTot ? 'dettes' : 'ajourne') : null;
+  return { insName: ins.insName || '', mat: ins.mat || '', cls, sem, rows, gen: { moy: gm[me] == null ? null : gm[me], rank: gr.r[me] || null, n: gr.n, complete, crOk, crTot, dec } };
 }
 // Modification élémentaire. ens = enseignant connecté (null pour l'établissement) : il n'agit que sur ses matières.
 function ecoApply(D, op, ens) {
@@ -298,9 +310,11 @@ function ecoApply(D, op, ens) {
   if (k === 'delAnn' || k === 'delDoc') { const L = k === 'delAnn' ? D.ann : D.docs, x = L.find(y => y.id === op[1]); if (!x || (ens && x.by !== by)) return false; L.splice(L.indexOf(x), 1); return true; }
   if (k === 'doc') { const d = op[1] || {}, ti = String(d.dtitle || '').trim().slice(0, 100), u = String(d.url || '').trim(); if (!ti || !d.cls || !mine(d.cls, d.sid || '') || (ens && !d.sid)) return false; if (u && !/^https:\/\/\S+$/.test(u)) return false;
     D.docs.push({ id: d.id, cls: d.cls, sid: d.sid || '', kind: ['cours', 'td', 'sujet'].indexOf(d.kind) >= 0 ? d.kind : 'td', dtitle: ti, url: u.slice(0, 400), by }); return true; }
-  if (k === 'note') { const cls = op[1], sid = op[2], iid = String(op[3]), key = String(op[4] || ''), n = ecoNum(op[5]); if (!mine(cls, sid) || Number.isNaN(n) || !ecoPond(D, cls, sid).some(q => q[0] === key)) return false;
+  if (k === 'note') { const cls = op[1], sid = op[2], iid = String(op[3]), key = String(op[4] || ''), n = ecoNum(op[5]); if (!mine(cls, sid) || Number.isNaN(n) || !(key === 'rat' || ecoPond(D, cls, sid).some(q => q[0] === key))) return false;
     if (!(D.ins || []).some(x => String(x.id) === iid && (x.cls === cls || (x.extra || []).indexOf(cls + '#' + sid) >= 0))) return false;
-    D.notes[cls] = D.notes[cls] || {}; D.notes[cls][sid] = D.notes[cls][sid] || {}; const cur = D.notes[cls][sid][iid], o = Array.isArray(cur) ? { cc: cur[0], ex: cur[1] } : Object.assign({}, cur || {}); o[key] = n; D.notes[cls][sid][iid] = o; return true; }
+    D.notes[cls] = D.notes[cls] || {}; D.notes[cls][sid] = D.notes[cls][sid] || {}; const cur = D.notes[cls][sid][iid], o = Array.isArray(cur) ? { cc: cur[0], ex: cur[1] } : Object.assign({}, cur || {}), old = o[key] == null ? null : o[key]; if (old === n) return false; o[key] = n; D.notes[cls][sid][iid] = o;
+    const pk = cls + '#' + sid; if ((D.npub || {})[pk]) { D.nhist = D.nhist || {}; const H = D.nhist[pk] = (D.nhist[pk] || []); H.unshift({ ts: Date.now(), by: by || 'Administration', iid, k: key, o: old, n }); D.nhist[pk] = H.slice(0, 300); } return true; }
+  if (k === 'pubNotes') { const key = String(op[1] || ''), p = key.split('#'); if (p.length !== 2 || !mine(p[0], p[1])) return false; D.npub = D.npub || {}; if (op[2]) D.npub[key] = { ts: Date.now(), by: by || 'Administration' }; else delete D.npub[key]; return true; }
   if (k === 'pond') { const key = String(op[1] || ''), p = key.split('#'), L = op[2]; if (p.length !== 2 || !mine(p[0], p[1]) || !Array.isArray(L) || !L.length || L.length > 6) return false;
     const seen = {}, out = []; for (const q of L) { const kk = String(q && q[0] || ''), nm = String(q && q[1] || '').trim().slice(0, 20), w = Math.round(Number(q && q[2])); if (!/^[a-z0-9]{1,8}$/.test(kk) || seen[kk] || !nm || !(w >= 1 && w <= 100)) return false; seen[kk] = 1; out.push([kk, nm, w]); }
     if (out.reduce((a, q) => a + q[2], 0) !== 100) return false; D.pond = D.pond || {}; D.pond[key] = out; return true; }
@@ -334,8 +348,9 @@ async function stuOf(env, s, mat, code) {
   const ins = mat && (priv.ins || []).find(x => String(x.mat || '').toUpperCase() === mat && x.st === 'ok' && (code == null || x.code === code));
   return ins ? { pub, priv, ins } : null;
 }
-function stuRep(S) { const D = { ins: S.priv.ins, notes: S.priv.notes || {}, pond: S.pub.pond || {}, mat: S.pub.mat || {} }, mats = (S.pub.mat || {})[S.ins.cls] || [];
-  const reps = [0, 1, 2].map(sem => ecoReport(D, S.ins.cls, S.ins.id, mats, { sem })); return { rep: reps[0], reps }; }
+function ecoDfor(pub, priv) { return { ins: priv.ins || [], notes: priv.notes || {}, npub: priv.npub || {}, pond: pub.pond || {}, mat: pub.mat || {}, regle: pub.regle || {} }; }
+function stuRep(S) { const D = ecoDfor(S.pub, S.priv), mats = (S.pub.mat || {})[S.ins.cls] || [];
+  const reps = [0, 1, 2].map(sem => ecoReport(D, S.ins.cls, S.ins.id, mats, { sem, pubOnly: true })); return { rep: reps[0], reps }; }
 // Session (jeton) -> identifiants d'origine. Un nouveau code ou une suspension rend la session caduque.
 async function credOf(env, tok) {
   tok = String(tok || ''); if (!/^s_[A-Za-z0-9_-]{20,}$/.test(tok)) return null;
@@ -386,6 +401,40 @@ async function ecoleMoi(req, env, h) {
   const S = c[0] === 'etu' ? await stuOf(env, c[1], c[2], c[3]) : null;
   if (!S) return json({ error: 'bad_session' }, 403, h);
   return json(stuRep(S), 200, h);
+}
+// Relevé : code de vérification lié à un instantané (nom, classe, période, moyennes, décision).
+async function releveIssue(req, env, h) {
+  let b; try { b = await req.json(); } catch (e) { return json({ error: 'bad_request' }, 400, h); }
+  const c = String(await credOf(env, b.code) || '').split('|'), sem = [0, 1, 2].includes(Number(b.sem)) ? Number(b.sem) : 0;
+  let sid = null, pub = null, priv = null, ins = null, pubOnly = false;
+  if (c[0] === 'etu') { const S = await stuOf(env, c[1], c[2], c[3]); if (S) { sid = c[1]; pub = S.pub; priv = S.priv; ins = S.ins; pubOnly = true; } }
+  else if (c[0] === 'staff') { const d = await delegue(env, c[1]); let id = d && String(d.cls).indexOf('ecole:') === 0 ? d.cls.slice(6) : null;
+    if (!id) { const T = await teacherOf(env, c[1]); if (T && T.adm) id = T.row.id; }
+    if (id) { const r = await env.DB.prepare('SELECT pub, priv FROM ecole WHERE id = ?').bind(id).first(); pub = r && ecoParse(r.pub) || {}; priv = r && ecoParse(r.priv) || {}; ins = (priv.ins || []).find(x => String(x.id) === String(b.ins) && x.st === 'ok'); sid = id; } }
+  if (!ins) return json({ error: 'bad_session' }, 403, h);
+  if ((await bump(env, 'rel:' + sid)) > 2000) return json({ error: 'busy' }, 429, h);
+  const R = ecoReport(ecoDfor(pub, priv), ins.cls, ins.id, (pub.mat || {})[ins.cls] || [], { sem, pubOnly }), sc = SCHOOLS.find(x => x[0] === sid) || [sid, sid];
+  const snap = JSON.stringify({ ecole: sc[1], nom: R.insName, mat: ins.mat || '', cls: (pub.clsN || {})[ins.cls] || String(ins.cls).replace('|', ' · '), sem, moy: R.gen.moy, rang: R.gen.rank, n: R.gen.n, cr: R.gen.crOk + ' / ' + R.gen.crTot, dec: R.gen.dec, complet: R.gen.complete, rows: R.rows.map(x => [x.name, x.moy, x.st]) });
+  const k = sid + '|' + ins.id + '|' + sem, old = await env.DB.prepare('SELECT code, snap FROM releves WHERE k = ? ORDER BY ts DESC LIMIT 1').bind(k).first();
+  if (old && old.snap === snap) return json({ vcode: old.code }, 200, h);
+  const code = (newCode() + newCode()).slice(0, 10).replace(/^(.{5})/, '$1-');
+  await env.DB.prepare('INSERT INTO releves (code, k, snap, ts) VALUES (?, ?, ?, ?)').bind(code, k, snap, Date.now()).run();
+  return json({ vcode: code }, 200, h);
+}
+const VERIF_HTML = (body) => `<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Vérifier un relevé · Campus MLF</title>
+<style>body{font-family:system-ui,sans-serif;max-width:560px;margin:0 auto;padding:20px;color:#16201B}h1{font-size:22px}input{font-size:18px;padding:10px;width:100%;box-sizing:border-box;text-transform:uppercase;border:1px solid #C9D2CC;border-radius:10px}button{margin-top:10px;font-size:16px;padding:12px 18px;border:0;border-radius:10px;background:#0F6B4F;color:#fff}table{border-collapse:collapse;width:100%;font-size:14px;margin-top:8px}td,th{border-bottom:1px solid #DDE3DE;padding:6px;text-align:left}.ok{background:#E3F1EA;color:#0B5A41;padding:10px;border-radius:10px}.ko{background:#FDEEEA;color:#A3361F;padding:10px;border-radius:10px}</style>
+<h1>Vérifier un relevé de notes</h1><form method="get"><label>Code de vérification imprimé sur le relevé<br><input name="c" autocomplete="off" required></label><button>Vérifier</button></form>${body}</html>`;
+const esc = x => String(x == null ? '—' : x).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+async function verif(url, env) {
+  const c = String(url.searchParams.get('c') || '').toUpperCase().replace(/[^A-Z0-9-]/g, '').slice(0, 20); let body = '';
+  if (c) { const ip = '?'; const r = await env.DB.prepare('SELECT snap, ts FROM releves WHERE code = ?').bind(c).first();
+    if (!r) body = '<p class="ko">Aucun relevé ne correspond à ce code. Le document est peut-être faux, ou le code est mal recopié.</p>';
+    else { const S = ecoParse(r.snap) || {}, D = { adm: 'Admis(e)', dettes: 'Admis(e) avec dettes', ajourne: 'Ajourné(e)' }, ST = { V: 'Validé', C: 'Compensé', NV: 'Non validé' };
+      body = '<p class="ok">Relevé authentique, émis le ' + new Date(r.ts).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }) + '. Comparez les informations ci-dessous avec le document présenté.</p>'
+        + '<p><b>' + esc(S.ecole) + '</b><br>' + esc(S.nom) + (S.mat ? ' · N° ' + esc(S.mat) : '') + '<br>Classe : ' + esc(S.cls) + '<br>Période : ' + (S.sem ? 'Semestre ' + S.sem : 'Année complète') + '</p>'
+        + '<table><tr><th>Matière</th><th>Moy.</th><th>Décision</th></tr>' + (S.rows || []).map(x => '<tr><td>' + esc(x[0]) + '</td><td>' + esc(x[1]) + '</td><td>' + esc(ST[x[2]] || '—') + '</td></tr>').join('') + '</table>'
+        + '<p>Moyenne générale : <b>' + esc(S.moy) + ' / 20</b> · Rang : ' + esc(S.rang) + ' / ' + esc(S.n) + ' · Crédits : ' + esc(S.cr) + (S.dec ? ' · Décision : <b>' + esc(D[S.dec]) + '</b>' : '') + (S.complet ? '' : ' · <i>provisoire</i>') + '</p>'; } }
+  return new Response(VERIF_HTML(body), { headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'X-Frame-Options': 'DENY' } });
 }
 async function staffCode(env, tok) { const c = String(await credOf(env, tok) || '').split('|'); return c[0] === 'staff' ? c[1] : null; }
 async function fileAuth(env, code) {
@@ -439,31 +488,32 @@ async function ecolePost(req, env, h) {
     const scT = SCHOOLS.find(x => x[0] === T.row.id) || [T.row.id, T.row.id], e = T.ens;
     if (Array.isArray(b.ops)) {
       if ((await bump(env, 'eco:' + e.code)) > 600) return json({ error: 'busy' }, 429, h);
-      const D = Object.assign({}, T.pub, { ins: T.priv.ins || [], notes: T.priv.notes || {}, ens: T.priv.ens || [] }); let n = 0;
+      const D = Object.assign({}, T.pub, { ins: T.priv.ins || [], notes: T.priv.notes || {}, npub: T.priv.npub || {}, nhist: T.priv.nhist || {}, ens: T.priv.ens || [] }); let n = 0;
       b.ops.slice(0, 100).filter(o => !(Array.isArray(o) && o[0] === 'item' && o[3] && o[3].data)).forEach(o => { if (ecoApply(D, o, e)) n++; });
-      const pub = Object.assign({}, T.pub, { ann: D.ann, docs: D.docs, crs: D.crs, pond: D.pond }), priv = Object.assign({}, T.priv, { notes: D.notes });
+      const pub = Object.assign({}, T.pub, { ann: D.ann, docs: D.docs, crs: D.crs, pond: D.pond }), priv = Object.assign({}, T.priv, { notes: D.notes, npub: D.npub, nhist: D.nhist });
       await env.DB.prepare('UPDATE ecole SET pub = ?, priv = ?, ts = ? WHERE id = ?').bind(JSON.stringify(pub), JSON.stringify(priv), Date.now(), T.row.id).run();
       return json({ ok: true, applied: n }, 200, h);
     }
     const mineCls = c => (e.cours || []).some(x => x.indexOf(c + '#') === 0), notes = {};
     Object.keys(T.priv.notes || {}).forEach(c => Object.keys(T.priv.notes[c] || {}).forEach(sid => { if ((e.cours || []).includes(c + '#' + sid)) { notes[c] = notes[c] || {}; notes[c][sid] = T.priv.notes[c][sid]; } }));
-    return json({ id: T.row.id, name: scT[1], role: 'ens', ens: { id: e.id, name: e.name, cours: e.cours || [] }, pub: T.pub, priv: { ins: (T.priv.ins || []).filter(x => x.st === 'ok' && (mineCls(x.cls) || (x.extra || []).some(k => (e.cours || []).includes(k)))).map(x => ({ id: x.id, insName: x.insName, cls: x.cls, st: x.st, extra: (x.extra || []).filter(k => (e.cours || []).includes(k)) })), notes } }, 200, h);
+    const npub = {}, nhist = {}; (e.cours || []).forEach(k => { if ((T.priv.npub || {})[k]) npub[k] = T.priv.npub[k]; if ((T.priv.nhist || {})[k]) nhist[k] = T.priv.nhist[k]; });
+    return json({ id: T.row.id, name: scT[1], role: 'ens', ens: { id: e.id, name: e.name, cours: e.cours || [] }, pub: T.pub, priv: { ins: (T.priv.ins || []).filter(x => x.st === 'ok' && (mineCls(x.cls) || (x.extra || []).some(k => (e.cours || []).includes(k)))).map(x => ({ id: x.id, insName: x.insName, cls: x.cls, st: x.st, extra: (x.extra || []).filter(k => (e.cours || []).includes(k)) })), notes, npub, nhist } }, 200, h);
   }
   // Annonces, documents, cours, pondérations et notes passent par des opérations (comme pour les enseignants),
   // pour ne jamais écraser ce qu'un enseignant vient d'enregistrer.
   if (Array.isArray(b.ops)) {
     if ((await bump(env, 'eco:' + d.code)) > 600) return json({ error: 'busy' }, 429, h);
     const r0 = await env.DB.prepare('SELECT pub, priv FROM ecole WHERE id = ?').bind(sc[0]).first(), P0 = r0 && ecoParse(r0.pub) || {}, Q0 = r0 && ecoParse(r0.priv) || {};
-    const D = Object.assign({}, P0, { ins: Q0.ins || [], notes: Q0.notes || {} }); let n = 0;
+    const D = Object.assign({}, P0, { ins: Q0.ins || [], notes: Q0.notes || {}, npub: Q0.npub || {}, nhist: Q0.nhist || {} }); let n = 0;
     b.ops.slice(0, 100).filter(o => !(Array.isArray(o) && o[0] === 'item' && o[3] && o[3].data)).forEach(o => { if (ecoApply(D, o, null)) n++; });
-    const pub = Object.assign({}, P0, { ann: D.ann, docs: D.docs, crs: D.crs, pond: D.pond }), priv = Object.assign({}, Q0, { notes: D.notes });
+    const pub = Object.assign({}, P0, { ann: D.ann, docs: D.docs, crs: D.crs, pond: D.pond }), priv = Object.assign({}, Q0, { notes: D.notes, npub: D.npub, nhist: D.nhist });
     await env.DB.prepare('INSERT INTO ecole (id, pub, priv, ts) VALUES (?, ?, ?, ?) ON CONFLICT (id) DO UPDATE SET pub = excluded.pub, priv = excluded.priv, ts = excluded.ts').bind(sc[0], JSON.stringify(pub), JSON.stringify(priv), Date.now()).run();
     return json({ ok: true, applied: n }, 200, h);
   }
   if (b.pub !== undefined || b.priv !== undefined) {
     const r0 = await env.DB.prepare('SELECT pub, priv FROM ecole WHERE id = ?').bind(sc[0]).first(), P0 = r0 && ecoParse(r0.pub), Q0 = r0 && ecoParse(r0.priv);
     const keep = (x, old, keys) => { x = Object.assign({}, x || {}); if (old) keys.forEach(k => { if (old[k] !== undefined) x[k] = old[k]; }); return x; };
-    const pub = JSON.stringify(keep(b.pub, P0, ['ann', 'docs', 'crs', 'pond'])), priv = JSON.stringify(keep(b.priv, Q0, ['notes']));
+    const pub = JSON.stringify(keep(b.pub, P0, ['ann', 'docs', 'crs', 'pond'])), priv = JSON.stringify(keep(b.priv, Q0, ['notes', 'npub', 'nhist']));
     if (pub.length > 400000 || priv.length > 400000) return json({ error: 'too_big' }, 413, h);
     if ((await bump(env, 'eco:' + d.code)) > 300) return json({ error: 'busy' }, 429, h);
     await env.DB.prepare('INSERT INTO ecole (id, pub, priv, ts) VALUES (?, ?, ?, ?) ON CONFLICT (id) DO UPDATE SET pub = excluded.pub, priv = excluded.priv, ts = excluded.ts').bind(sc[0], pub, priv, Date.now()).run();
@@ -551,7 +601,7 @@ export default {
       if (!env.DB) { const k = Object.keys(env).find(x => env[x] && typeof env[x].prepare === 'function' && typeof env[x].batch === 'function'); if (k) env = Object.assign({}, env, { DB: env[k] }); }
       if (!env.DB) return json({ error: 'no_db', bindings: Object.keys(env).filter(x => !/KEY/.test(x)) }, 500, h);
       await init(env);
-      const api = ['/ask', '/ann', '/me', '/ecole', '/ecole/moi', '/ecole/acces', '/ecole/fichier'].includes(url.pathname) || url.pathname.startsWith('/auth/');
+      const api = ['/ask', '/ann', '/me', '/ecole', '/ecole/moi', '/ecole/acces', '/ecole/releve', '/ecole/fichier'].includes(url.pathname) || url.pathname.startsWith('/auth/');
       if (api && req.method === 'POST' && h['Access-Control-Allow-Origin'] === 'null') return json({ error: 'origin' }, 403, h);
       if (url.pathname === '/ask' && req.method === 'POST') return await ask(req, env, h);
       if (url.pathname === '/ann' && req.method === 'GET') return await annGet(url, env, h);
@@ -559,6 +609,8 @@ export default {
       if (url.pathname === '/me' && req.method === 'POST') return await me(req, env, h);
       if (url.pathname === '/ecole' && req.method === 'GET') return await ecoleGet(url, env, h);
       if (url.pathname === '/ecole' && req.method === 'POST') return await ecolePost(req, env, h);
+      if (url.pathname === '/ecole/releve' && req.method === 'POST') return await releveIssue(req, env, h);
+      if (url.pathname === '/verif' && req.method === 'GET') return await verif(url, env);
       if (url.pathname === '/ecole/acces' && req.method === 'POST') return await ecoleAcces(req, env, h);
       if (url.pathname === '/ecole/moi' && req.method === 'POST') return await ecoleMoi(req, env, h);
       if (url.pathname === '/ecole/fichier' && req.method === 'POST') return await filePost(req, env, h);
