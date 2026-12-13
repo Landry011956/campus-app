@@ -147,7 +147,7 @@ Object.keys(UE).forEach(k => UE[k].forEach(u => { if (!TR_EN[u[1]]) TR_EN[u[1]] 
 Object.assign(TR_EN, {"Scolarité (exemple)": "Registrar (sample)", "Enseignant exemple (algorithmique)": "Sample teacher (algorithms)", "Enseignante exemple (comptabilité)": "Sample teacher (accounting)", "Institut supérieur de démonstration (exemple)": "Demonstration higher institute (sample)", "ISD (exemple)": "ISD (sample)", "1re année": "1st year", "2e année": "2nd year", "Comptabilité générale": "General accounting", "Fiscalité": "Taxation", "Mathématiques financières": "Financial mathematics", "Droit des affaires": "Business law", "Marketing fondamental": "Marketing fundamentals", "Communication commerciale": "Business communication", "Statistiques descriptives": "Descriptive statistics", "Économie générale": "General economics"});
 const TR_RE = new RegExp('(^|[^A-Za-zÀ-ÿ])(' + Object.keys(TR_EN).map(k => k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')(?![A-Za-zÀ-ÿ])', 'g');
 const trEn = x => x.replace(TR_RE, (m, a, w) => a + TR_EN[w]).replace(/(\d),(\d) MB/g, '$1.$2 MB');
-const TR_SKIP = /style|Style|^(t|ex|pwDraft|pw2Draft|lbl|aria|pname|pw|stuWho|staffWho|codeLine|mkDdX|ititle|fname|aname|crsSecDraft|crsLinkT|crsLinkU|admNameDraft|cc|moy|rank|ename|stuCodeDraft|stuErr|ensNameDraft|byTxt|by|ninfo|idLine|stuMatDraft|cinfo|atext|dtitle|stitle|insName|ecoCodeDraft|ecoAnnDraft|ecoTitle|ecoRoom|ecoTeacher|ecoStart|ecoEnd|ecoDocTitle|ecoDocUrl|ecoInsName|ecoErr|ecoFormErr|ecoSchoolName|draft|annDraft|calDate|draftDate|draftTime|examMark|id|sid|pid|key|tex|a|q|aiQ|delegDraft|vid|photoImg|photoAns|photoTex|photoErr|authNameDraft|authPhoneDraft|authPassDraft|authName|authPhone|accName|accPhone|authTok|pwDraft|bt|bau|url|code|grpTag|imgs|src|realImgs|kTexSrc|kPdf|kPdfName|kPdfS|kPdfC|kPdfSName|kPdfCName|src|pdfS|pdfC|base|ty|year|ueCode)$/;
+const TR_SKIP = /style|Style|^(t|ex|espPw|espPw2|lbl|aria|pname|pw|stuWho|staffWho|codeLine|mkDdX|ititle|fname|aname|crsSecDraft|crsLinkT|crsLinkU|admNameDraft|cc|moy|rank|ename|stuCodeDraft|stuErr|ensNameDraft|byTxt|by|ninfo|idLine|stuMatDraft|cinfo|atext|dtitle|stitle|insName|ecoCodeDraft|ecoAnnDraft|ecoTitle|ecoRoom|ecoTeacher|ecoStart|ecoEnd|ecoDocTitle|ecoDocUrl|ecoInsName|ecoErr|ecoFormErr|ecoSchoolName|draft|annDraft|calDate|draftDate|draftTime|examMark|id|sid|pid|key|tex|a|q|aiQ|delegDraft|vid|photoImg|photoAns|photoTex|photoErr|authNameDraft|authPhoneDraft|authPassDraft|authName|authPhone|accName|accPhone|authTok|pwDraft|bt|bau|url|code|grpTag|imgs|src|realImgs|kTexSrc|kPdf|kPdfName|kPdfS|kPdfC|kPdfSName|kPdfCName|src|pdfS|pdfC|base|ty|year|ueCode)$/;
 const API = (typeof window !== 'undefined' && window.CAMPUS_API) || '';
 const AI_MAX = (typeof window !== 'undefined' && window.CAMPUS_AI_MAX) || 5;
 const devId = () => { try { let d = localStorage.getItem('campus-dev'); if (!d) { d = 'd' + Math.random().toString(36).slice(2) + Date.now().toString(36); localStorage.setItem('campus-dev', d); } return d; } catch (e) { return 'anon' + Math.random().toString(36).slice(2, 12); } };
@@ -168,6 +168,8 @@ Object.assign(T.FR, {"espTitle": "Accéder à mon espace personnel", "espSub": "
 Object.assign(T.EN, {"espTitle": "Access my personal space", "espSub": "Choose your profile, then enter the credentials your school gave you.", "espHomeTitle": "My personal space", "espHomeSub": "Student, teacher or administration member: sign in with your credentials to reach your courses, your grades and your school.", "espOpenLogin": "Sign in", "espOpen": "Open my space", "espLogout": "Sign out", "connectedAs": "Signed in:", "espNeed": "Sign in to your personal space to see your school’s announcements.", "roleLbl": "I am", "roleEtu": "Student", "roleEns": "Teacher", "roleAdm": "Administration", "roleAdmMain": "Main account", "staffCodeLbl": "Personal code", "testTitle": "Test accounts:", "testSub": "to try each space with fictional data.", "testEtu": "Test student", "testEns": "Test teacher", "testAdm": "Test administration", "pondTitle": "Subject weighting", "pondSub": "Add the components (CA, exam, project, lab…) and their weight. The total must be 100%.", "pondName": "Name (e.g. Project)", "pondW": "Weight in %", "pondAdd": "+ Component", "pondSave": "Save", "pondTot": "Total: ", "pondErr": "Each component needs a name and a weight from 1 to 100 (6 at most), and the total must be 100%.", "pondDirty": "Unsaved changes.", "notesRule": "Each subject average follows the weighting set by the teacher (default CA 30%, exam 70%). Averages and ranks are computed automatically.", "newCode": "New code", "suspend": "Suspend", "reactivate": "Reactivate", "suspended": "Suspended"});
 Object.assign(T.FR, {"previewWho": "aperçu côté étudiant (vous êtes connecté comme personnel)", "pwLbl": "Mot de passe", "pwNewLbl": "Choisis ton mot de passe", "pw2Lbl": "Confirme le mot de passe", "pwMinPh": "6 caractères minimum", "actCodeLbl": "Code d’activation remis par l’établissement", "codeEnsLbl": "Code enseignant (remis par l’administration)", "codeAdmLbl": "Code personnel (remis par l’administration)", "pwFirstLink": "Première connexion ? Activer mon compte", "pwHave": "J’ai déjà un mot de passe", "pwActivate": "Activer mon compte", "pwWait": "Patiente…", "pwFirstEtu": "Première connexion : entre ton numéro étudiant et le code d’activation remis par l’établissement, puis choisis ton mot de passe. Ensuite tu te connectes avec ton numéro et ton mot de passe.", "pwFirstStaff": "Première connexion : entre le code remis par l’administration, puis choisis ton mot de passe. Ensuite tu te connectes avec ce code et ton mot de passe.", "pwNeedCode": "Entre le code remis par l’établissement.", "pwNeedPw": "Entre ton mot de passe.", "pwShort": "Le mot de passe doit faire au moins 6 caractères.", "pwDiff": "Les deux mots de passe ne sont pas identiques.", "pwBad": "Identifiants incorrects.", "pwNotAct": "Ce compte n’est pas encore activé : clique sur « Première connexion » et utilise le code remis par l’établissement.", "pwAlready": "Ce compte a déjà un mot de passe. En cas d’oubli, demande un nouveau code à l’administration, puis active à nouveau ton compte.", "notesLoginFirst": "Connecte-toi à ton espace personnel (numéro étudiant et mot de passe) pour voir tes notes, ton rang et ton relevé.", "ecoStuCodeLbl": "Code d’activation :", "ensCodeLbl": "Code enseignant :", "pwResetNote": "« Nouveau code » oblige la personne à réactiver son compte et à choisir un nouveau mot de passe (utile en cas d’oubli). « Suspendre » bloque l’accès immédiatement."});
 Object.assign(T.EN, {"previewWho": "student view preview (you are signed in as staff)", "pwLbl": "Password", "pwNewLbl": "Choose your password", "pw2Lbl": "Confirm the password", "pwMinPh": "At least 6 characters", "actCodeLbl": "Activation code given by the school", "codeEnsLbl": "Teacher code (given by the administration)", "codeAdmLbl": "Personal code (given by the administration)", "pwFirstLink": "First time? Activate my account", "pwHave": "I already have a password", "pwActivate": "Activate my account", "pwWait": "Please wait…", "pwFirstEtu": "First sign-in: enter your student number and the activation code given by the school, then choose your password. After that, sign in with your number and your password.", "pwFirstStaff": "First sign-in: enter the code given by the administration, then choose your password. After that, sign in with this code and your password.", "pwNeedCode": "Enter the code given by the school.", "pwNeedPw": "Enter your password.", "pwShort": "The password must be at least 6 characters.", "pwDiff": "The two passwords do not match.", "pwBad": "Wrong credentials.", "pwNotAct": "This account is not activated yet: tap “First time?” and use the code given by the school.", "pwAlready": "This account already has a password. If you forgot it, ask the administration for a new code, then activate your account again.", "notesLoginFirst": "Sign in to your personal space (student number and password) to see your grades, your rank and your transcript.", "ecoStuCodeLbl": "Activation code:", "ensCodeLbl": "Teacher code:", "pwResetNote": "“New code” makes the person activate their account again and choose a new password (useful if they forgot it). “Suspend” blocks access at once."});
+Object.assign(T.FR, {"secTitle": "Bienvenue sur Campus MLF", "secSub": "Dans quel type d’établissement es-tu ?", "secPub": "Établissement public", "secPubSub": "Universités d’État : Yaoundé I, ENSPY, ENS Yaoundé, Douala. Connexion avec ton téléphone ou ton email et ton mot de passe.", "secPriv": "Établissement privé", "secPrivSub": "Instituts et écoles privés. Étudiants, enseignants et administration se connectent avec les identifiants remis par l’établissement.", "secChange": "changer", "secBack": "Changer de type d’établissement (public / privé)", "secSchool": "Établissement :"});
+Object.assign(T.EN, {"secTitle": "Welcome to Campus MLF", "secSub": "What type of institution are you in?", "secPub": "Public institution", "secPubSub": "State universities: Yaoundé I, ENSPY, ENS Yaoundé, Douala. Sign in with your phone or email and your password.", "secPriv": "Private institution", "secPrivSub": "Private institutes and schools. Students, teachers and administration sign in with the credentials given by the school.", "secChange": "change", "secBack": "Change institution type (public / private)", "secSchool": "Institution:"});
 function docsFor(p, sid, sname) {
   const mk = (kind, i, title, meta, size, v) => ({ id: p.id + '-' + sid + '-' + kind + '-' + i, kind, sid, title, meta: meta + ' · ' + size, v, sub: sname + ' · ' + p.uniShort });
   return {
@@ -286,12 +288,12 @@ class Component extends DCLogic {
   ecoFetch(code, quiet) { const t = T[this.state.lang];
     return postJson('/ecole', { code }).then(r => { this._ecoLoading = false; if (r.ok && r.d.id) { this._ecoLoaded = r.d.id; this.setState(s => ({ ecoAuth: r.d.id, ecoCode: code, ecoLive: true, ecoRole: r.d.role === 'ens' ? 'ens' : 'ecole', ecoMember: r.d.member || '', ecoEnsId: r.d.ens ? r.d.ens.id : null, ecoRemote: Object.assign({}, s.ecoRemote, { [r.d.id]: Object.assign(ECO_EMPTY(), r.d.pub || {}, r.d.priv || {}, r.d.ens ? { ens: [r.d.ens] } : {}) }), ecoCodeDraft: '', ecoErr: '', ecoSec: s.ecoSec || 'dash' })); }
       else if (quiet && r.status === 403) this.setState({ ecoAuth: '', ecoRole: '', ecoCode: '', ecoLive: false, ecoEnsId: null, ecoMember: '' }); else if (!quiet) this.setState({ ecoErr: r.status === 404 ? t.ecoNoServer : r.d.error === 'busy' ? t.aiBusyErr : t.ecoBad }); }).catch(() => { this._ecoLoading = false; if (!quiet) this.setState({ ecoErr: t.delegNet }); }); }
-  ecoLogin(test) { const st = this.state, t = T[st.lang], code = String(test || st.ecoCodeDraft || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, ''), pw = String(st.pwDraft || ''), first = !!st.pwFirst && !test;
-    const ok = x => this.setState(Object.assign({ ecoAuth: 'isd', ecoMember: '', ecoEnsId: null, ecoCode: code, ecoLive: false, ecoCodeDraft: '', pwDraft: '', pw2Draft: '', pwFirst: false, ecoErr: '', ecoSec: 'dash', openDd: null }, x));
+  ecoLogin(test) { const st = this.state, t = T[st.lang], code = String(test || st.ecoCodeDraft || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, ''), pw = String(st.espPw || ''), first = !!st.pwFirst && !test;
+    const ok = x => this.setState(Object.assign({ ecoAuth: 'isd', ecoMember: '', ecoEnsId: null, ecoCode: code, ecoLive: false, ecoCodeDraft: '', espPw: '', espPw2: '', pwFirst: false, ecoErr: '', ecoSec: 'dash', openDd: null }, x));
     if (!code) { this.setState({ ecoErr: t.pwNeedCode }); return; }
     if (!test && !first && !pw) { this.setState({ ecoErr: t.pwNeedPw }); return; }
     if (first && pw.length < 6) { this.setState({ ecoErr: t.pwShort }); return; }
-    if (first && pw !== (st.pw2Draft || '')) { this.setState({ ecoErr: t.pwDiff }); return; }
+    if (first && pw !== (st.espPw2 || '')) { this.setState({ ecoErr: t.pwDiff }); return; }
     const dm = (st.eco && st.eco.isd) || ecoSeed('isd'), te = (dm.ens || []).find(e => e.code === code && !e.off), am = (dm.adm || []).find(e => e.code === code);
     const loc = am ? { ecoRole: 'ecole', ecoMember: am.name } : te ? { ecoRole: 'ens', ecoEnsId: te.id } : code === 'ECOLE2026' ? { ecoRole: 'ecole' } : null;
     if (loc) { const key = 'staff|' + code, P = st.ecoPw || {};
@@ -301,7 +303,7 @@ class Component extends DCLogic {
     if (code.length < 6 || !API) { this.setState({ ecoErr: t.pwBad }); return; }
     this.setState({ espBusy: true });
     postJson('/ecole/acces', { act: first ? 'activer' : 'login', role: 'staff', code, pw }).then(r => { this.setState({ espBusy: false });
-      if (r.ok && r.d.tok) { this.setState({ pwDraft: '', pw2Draft: '', pwFirst: false }); this.ecoFetch(r.d.tok, false); }
+      if (r.ok && r.d.tok) { this.setState({ espPw: '', espPw2: '', pwFirst: false }); this.ecoFetch(r.d.tok, false); }
       else this.setState({ ecoErr: this.pwErr(r) }); }).catch(() => this.setState({ espBusy: false, ecoErr: t.delegNet })); }
   pwErr(r) { const t = T[this.state.lang], e = r.d && r.d.error; return r.status === 404 ? t.ecoNoServer : e === 'busy' ? t.aiBusyErr : e === 'not_activated' ? t.pwNotAct : e === 'already' ? t.pwAlready : e === 'weak' ? t.pwShort : t.pwBad; }
   endSess(tok) { if (API && tok && /^s_/.test(tok)) postJson('/ecole/acces', { act: 'logout', tok }).catch(() => {}); }
@@ -324,18 +326,18 @@ class Component extends DCLogic {
     }
     if (out.isEcole && st.ecoLive && st.ecoCode && this._ecoLoaded !== st.ecoAuth && !this._ecoLoading) { this._ecoLoading = true; setTimeout(() => this.ecoFetch(st.ecoCode, true), 0); }
     const R0 = school ? this.stuReport() : null, staffIn = !!school && st.ecoAuth === school.id, role = st.espRole || (school ? 'etu' : 'adm');
-    Object.assign(out, { notSchoolProfile: !school, schoolNeedLogin: !!school && !R0 && !staffIn, schoolStaffIn: staffIn && !R0, schoolCardOn: !!school && (!!R0 || staffIn), cardOut: () => R0 ? (this.endSess(st.ecoStuCode), this.setState({ ecoStuCode: '', ecoStuMat: '', ecoStuSchool: '', ecoMine: null })) : (this.endSess(st.ecoCode), this.setState({ ecoMember: '', ecoAuth: '', ecoRole: '', ecoEnsId: null, ecoCode: '', ecoLive: false, ecoErr: '', openDd: null, ecoSec: 'dash', ecoCls: null })),
+    Object.assign(out, { notSchoolProfile: false, schoolNeedLogin: !!school && !R0 && !staffIn, schoolStaffIn: staffIn && !R0, schoolCardOn: !!school && (!!R0 || staffIn), cardOut: () => R0 ? (this.endSess(st.ecoStuCode), this.setState({ ecoStuCode: '', ecoStuMat: '', ecoStuSchool: '', ecoMine: null })) : (this.endSess(st.ecoCode), this.setState({ ecoMember: '', ecoAuth: '', ecoRole: '', ecoEnsId: null, ecoCode: '', ecoLive: false, ecoErr: '', openDd: null, ecoSec: 'dash', ecoCls: null })),
       stuWho: R0 ? R0.insName + (st.ecoStuMat ? ' · ' + t.matShort + ' ' + st.ecoStuMat : '') : t.previewWho,
       staffWho: staffIn ? (st.ecoRole === 'ens' ? (((this.ecoData(school.id).ens || []).find(e => e.id === st.ecoEnsId) || {}).name || '') + ' · ' + t.roleEns : (st.ecoMember || t.roleAdmMain) + ' · ' + t.roleAdm) : '',
       staffOut: () => this.endSess(st.ecoCode) || this.setState({ ecoMember: '', ecoAuth: '', ecoRole: '', ecoEnsId: null, ecoCode: '', ecoLive: false, ecoErr: '', openDd: null, ecoSec: 'dash', ecoCls: null }),
-      ecoTitleTxt: school && !st.ecoAuth ? t.espHomeTitle : t.ecoTitle, ecoIntroTxt: school && !st.ecoAuth ? t.espHomeSub : t.ecoIntro,
+      ecoTitleTxt: school && !st.ecoAuth ? t.espHomeTitle : t.ecoTitle, ecoPrevOn: st.secteur !== 'priv' && st.ecoRole === 'ecole', ecoIntroTxt: school && !st.ecoAuth ? t.espHomeSub : t.ecoIntro,
       ddRole: mkDd('role', ({ etu: t.roleEtu, ens: t.roleEns, adm: t.roleAdm })[role], (school ? [['etu', t.roleEtu]] : []).concat([['ens', t.roleEns], ['adm', t.roleAdm]]).map(x => [x[1], x[0] === role, { espRole: x[0], ecoErr: '', stuErr: '' }])),
       espEtu: role === 'etu', espStaff: role !== 'etu', espErr: role === 'etu' ? (st.stuErr || '') : (st.ecoErr || ''), espErrOn: !!(role === 'etu' ? st.stuErr : st.ecoErr),
       espLogin: () => role === 'etu' ? this.stuLogin(false) : this.ecoLogin(),
       testEtuOn: !!school && !!school.demo, testEtu: () => this.setState({ espRole: 'etu' }, () => this.stuLogin(true)),
       testEns: () => this.setState({ espRole: 'ens' }, () => this.ecoLogin('PROF2026')), testAdm: () => this.setState({ espRole: 'adm' }, () => this.ecoLogin('ADMIN2026')),
-      pwFirst: !!st.pwFirst, pwLogin: !st.pwFirst, pwDraft: st.pwDraft || '', pw2Draft: st.pw2Draft || '', editPw: e => this.setState({ pwDraft: e.target.value, ecoErr: '', stuErr: '' }), editPw2: e => this.setState({ pw2Draft: e.target.value, ecoErr: '', stuErr: '' }),
-      pwToggle: () => this.setState({ pwFirst: !st.pwFirst, pwDraft: '', pw2Draft: '', ecoErr: '', stuErr: '' }), pwToggleLbl: st.pwFirst ? t.pwHave : t.pwFirstLink,
+      pwFirst: !!st.pwFirst, pwLogin: !st.pwFirst, espPw: st.espPw || '', espPw2: st.espPw2 || '', editEspPw: e => this.setState({ espPw: e.target.value, ecoErr: '', stuErr: '' }), editEspPw2: e => this.setState({ espPw2: e.target.value, ecoErr: '', stuErr: '' }),
+      pwToggle: () => this.setState({ pwFirst: !st.pwFirst, espPw: '', espPw2: '', ecoErr: '', stuErr: '' }), pwToggleLbl: st.pwFirst ? t.pwHave : t.pwFirstLink,
       pwFirstNote: role === 'etu' ? t.pwFirstEtu : t.pwFirstStaff, espBtn: st.espBusy ? t.pwWait : st.pwFirst ? t.pwActivate : t.ecoLogin, espBusy: !!st.espBusy,
       staffCodeTxt: role === 'ens' ? t.codeEnsLbl : t.codeAdmLbl });
     const sc = UNIS.find(u => u.school && u.id === st.ecoAuth);
@@ -436,14 +438,14 @@ class Component extends DCLogic {
     });
     return out;
   }
-  stuLogin(demo) { const st = this.state, t = T[st.lang], mat = String(demo ? 'ISD-2026-0001' : st.stuMatDraft || '').trim().toUpperCase().replace(/\s+/g, ''), code = String(demo ? 'ETUD2026' : st.stuCodeDraft || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, ''), pw = String(st.pwDraft || ''), first = !!st.pwFirst && !demo;
+  stuLogin(demo) { const st = this.state, t = T[st.lang], mat = String(demo ? 'ISD-2026-0001' : st.stuMatDraft || '').trim().toUpperCase().replace(/\s+/g, ''), code = String(demo ? 'ETUD2026' : st.stuCodeDraft || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, ''), pw = String(st.espPw || ''), first = !!st.pwFirst && !demo;
     if (!mat) { this.setState({ stuErr: t.stuErrMat }); return; }
     if (first && !code) { this.setState({ stuErr: t.pwNeedCode }); return; }
     if (!demo && !first && !pw) { this.setState({ stuErr: t.pwNeedPw }); return; }
     if (first && pw.length < 6) { this.setState({ stuErr: t.pwShort }); return; }
-    if (first && pw !== (st.pw2Draft || '')) { this.setState({ stuErr: t.pwDiff }); return; }
+    if (first && pw !== (st.espPw2 || '')) { this.setState({ stuErr: t.pwDiff }); return; }
     const u = UNIS.find(x => x.school && st.pid.indexOf(x.id + '-') === 0); if (!u) return;
-    const done = x => this.setState(Object.assign({ ecoStuMat: mat, ecoStuSchool: u.id, ecoMine: null, stuCodeDraft: '', stuMatDraft: '', pwDraft: '', pw2Draft: '', pwFirst: false, stuErr: '', screen: this.state.screen === 'ecole' ? 'home' : this.state.screen }, x));
+    const done = x => this.setState(Object.assign({ ecoStuMat: mat, ecoStuSchool: u.id, ecoMine: null, stuCodeDraft: '', stuMatDraft: '', espPw: '', espPw2: '', pwFirst: false, stuErr: '', screen: this.state.screen === 'ecole' ? 'home' : this.state.screen }, x));
     const L = (st.eco && st.eco[u.id]) || (u.demo ? ecoSeed(u.id) : null);
     const ins = L && u.demo ? (L.ins || []).find(x => String(x.mat || '').toUpperCase() === mat && x.st === 'ok' && (!(first || demo) || x.code === code)) : null;
     if (ins) { const key = 'etu|' + u.id + '|' + mat + '|' + ins.code, P = st.ecoPw || {}, h = pwHash(key + '|' + pw);
@@ -502,7 +504,24 @@ class Component extends DCLogic {
     const vals0 = this.ecoPost(this.renderValsRaw()), vals = Object.assign(vals0, this.stuVals(this.state, T[this.state.lang], vals0));
     return this.state.lang === 'EN' ? trAll(vals, '', 0) : vals;
   }
+  secGate() { const S = this.state; if (!S.secteur) { if (S.screen !== 'secteur') S.screen = 'secteur'; return; }
+    if (S.screen === 'secteur') { S.screen = S.secteur === 'priv' ? 'ecole' : S.wasStarted ? 'home' : API && !S.authTok && !S.authOff ? 'account' : 'onboarding'; }
+    if (S.secteur !== 'priv') return;
+    const u = UNIS.find(x => x.school && String(S.pid).indexOf(x.id + '-') === 0), stu = !!(S.ecoStuCode && S.ecoStuSchool), staff = !!S.ecoAuth;
+    if (!u) { S.screen = 'ecole'; return; }
+    if (!stu && !staff) { if (S.screen !== 'ecole') S.screen = 'ecole'; return; }
+    if (staff && !stu) { if (['ecole', 'releve'].indexOf(S.screen) < 0) S.screen = 'ecole'; return; }
+    if (['account', 'onboarding', 'intro'].indexOf(S.screen) >= 0) S.screen = 'home'; }
+  goSecteur() { const st = this.state; this.endSess(st.ecoStuCode); this.endSess(st.ecoCode); if (st.authTok) postJson('/auth/logout', { token: st.authTok }).catch(() => {});
+    this.setState({ secteur: '', screen: 'secteur', authTok: '', authName: '', authPhone: '', ecoStuCode: '', ecoStuMat: '', ecoStuSchool: '', ecoMine: null, ecoMember: '', ecoAuth: '', ecoRole: '', ecoEnsId: null, ecoCode: '', ecoLive: false, ecoErr: '', stuErr: '', openDd: null, ecoSec: 'dash', ecoCls: null, ecoPrev: null }); }
+  pickSecteur(k) { const st = this.state, uS = UNIS.find(x => x.school && String(st.pid).indexOf(x.id + '-') === 0);
+    if (k === 'priv') { const u = uS || UNIS.find(x => x.school), p = PROFILES.find(x => x.uniId === u.id);
+      if (st.authTok) postJson('/auth/logout', { token: st.authTok }).catch(() => {});
+      this.setState(Object.assign({ secteur: 'priv', screen: 'ecole', espRole: 'etu', authTok: '', authName: '', authPhone: '', openDd: null, ecoErr: '', stuErr: '' }, uS ? {} : { pid: p.id, level: p.levels[0], parc: null })); return; }
+    const known = st.wasStarted && !uS;
+    this.setState({ secteur: 'pub', openDd: null, screen: API && !st.authTok && !st.authOff ? 'account' : known ? 'home' : 'onboarding', authMode: known ? 'login' : 'signup' }); }
   renderValsRaw() {
+    this.secGate();
     const st = this.state, t = T[st.lang];
     const base = PROFILES.find(p => p.id === (st.pid === 'enspy-tc' ? 'enspy-msp' : st.pid)) || PROFILES[0];
     const parcList = PARC[base.id + '|' + st.level] || [];
@@ -612,7 +631,7 @@ class Component extends DCLogic {
         return {
           ddUniOpen: st.openDd === 'uni', ddUniOff: false, ddUniToggle: tg('uni'), ddUniStyle: ddBtn(st.openDd === 'uni', false),
           ddUniLabel: st.ou ? UNIS.find(u => u.id === st.ou).name : t.choose,
-          ddUniOpts: UNIS.map(u => ({ label: u.name, style: item(st.ou === u.id), pick: () => this.setState({ ou: u.id, of: st.ou === u.id ? st.of : null, ol: st.ou === u.id ? st.ol : null, openDd: st.ou === u.id ? null : 'fil' }) })),
+          ddUniOpts: UNIS.filter(u => !u.school).map(u => ({ label: u.name, style: item(st.ou === u.id), pick: () => this.setState({ ou: u.id, of: st.ou === u.id ? st.of : null, ol: st.ou === u.id ? st.ol : null, openDd: st.ou === u.id ? null : 'fil' }) })),
           ddFilOpen: st.openDd === 'fil' && !!st.ou, ddFilOff: !st.ou, ddFilToggle: tg('fil'), ddFilStyle: ddBtn(st.openDd === 'fil', !st.ou),
           ddFilLabel: fil ? fil.filName[st.lang] : (st.ou ? t.choose : t.chooseUniFirst),
           ddFilOpts: PROFILES.filter(p => p.uniId === st.ou).map(p => ({ label: p.filName[st.lang], style: item(st.of === p.id), pick: () => this.setState({ of: p.id, ol: st.of === p.id ? st.ol : null, openDd: st.of === p.id ? null : 'lvl' }) })),
@@ -624,7 +643,8 @@ class Component extends DCLogic {
           ddParOpts: (PARC[st.of + '|' + st.ol] || []).concat([['?', t.parcOther, t.parcOther]]).map(x => ({ label: x[st.lang === 'FR' ? 1 : 2], style: item(st.op === x[0]), pick: () => this.setState({ op: x[0], openDd: null }) }))
         };
       })(),
-      isIntro: st.screen === 'intro', startOnboarding: () => this.setState({ screen: API && !st.authTok && !st.authOff ? 'account' : 'onboarding' }),
+      isIntro: st.screen === 'intro', isSecteur: st.screen === 'secteur', pickPub: () => this.pickSecteur('pub'), pickPriv: () => this.pickSecteur('priv'), goSecteur: () => this.goSecteur(),
+      isPriv: st.secteur === 'priv', isPub: st.secteur !== 'priv', profChange: () => st.secteur === 'priv' ? this.goSecteur() : this.setState({ screen: 'onboarding', ou: base.uniId, of: base.id, ol: st.level, op: st.parc || null }), secLine: (st.secteur === 'priv' ? t.secPriv : t.secPub) + ' · ' + t.secChange, startOnboarding: () => this.setState({ screen: API && !st.authTok && !st.authOff ? 'account' : 'onboarding' }),
       isAccount: st.screen === 'account', authIsSignup: st.authMode !== 'login', authTitle: st.authMode === 'login' ? t.authLoginTitle : t.authSignupTitle,
       authToSignup: () => this.setState({ authMode: 'signup', authErr: '' }), authToLogin: () => this.setState({ authMode: 'login', authErr: '' }),
       authTabSignup: 'flex: 1; min-height: 44px; border: none; border-radius: 9px; font-size: 14px; font-weight: 600; ' + (st.authMode !== 'login' ? 'background: #FFFFFF; color: #0B3D2E; box-shadow: 0 1px 3px rgba(0,0,0,0.12)' : 'background: transparent; color: #4A5A51'),
@@ -633,9 +653,9 @@ class Component extends DCLogic {
       editAuthName: e => this.setState({ authNameDraft: e.target.value }), editAuthPhone: e => this.setState({ authPhoneDraft: e.target.value }), editAuthPass: e => this.setState({ authPassDraft: e.target.value }),
       authHasErr: !!st.authErr, authErr: st.authErr || '', authBusy: !!st.authBusy, authBtn: st.authBusy ? t.authWait : (st.authMode === 'login' ? t.authLoginBtn : t.authSignupBtn), authSubmit: () => this.authSubmit(),
       hasAccount: !!st.authTok, accName: st.authName || '', accPhone: st.authPhone || '', accInitial: (st.authName || '?').trim().charAt(0).toUpperCase(), authLogout: () => this.authLogout(),
-      togglePw: () => this.setState({ pwOpen: !st.pwOpen, pwMsg: '' }), pwOpen: !!st.pwOpen, pwDraft: st.pwDraft || '', editPw: e => this.setState({ pwDraft: e.target.value }), savePw: () => this.savePw(), pwHasMsg: !!st.pwMsg, pwMsg: st.pwMsg || '', isOnboarding: st.screen === 'onboarding', showNav: st.screen !== 'onboarding' && st.screen !== 'intro' && st.screen !== 'account',
+      togglePw: () => this.setState({ pwOpen: !st.pwOpen, pwMsg: '' }), pwOpen: !!st.pwOpen, pwDraft: st.pwDraft || '', editPw: e => this.setState({ pwDraft: e.target.value }), savePw: () => this.savePw(), pwHasMsg: !!st.pwMsg, pwMsg: st.pwMsg || '', isOnboarding: st.screen === 'onboarding', showNav: st.screen !== 'onboarding' && st.screen !== 'intro' && st.screen !== 'account' && st.screen !== 'secteur' && !(st.secteur === 'priv' && !(st.ecoStuCode && st.ecoStuSchool)),
       goOnboarding: () => this.setState({ screen: 'onboarding', ou: base.uniId, of: base.id, ol: st.level, op: st.parc || null }),
-      uniOpts: UNIS.map(u => ({ label: u.name, pick: () => this.setState({ ou: u.id, of: null, ol: null }), style: opt(st.ou === u.id) + 'display: flex; align-items: center; gap: 12px;' })),
+      uniOpts: UNIS.filter(u => !u.school).map(u => ({ label: u.name, pick: () => this.setState({ ou: u.id, of: null, ol: null }), style: opt(st.ou === u.id) + 'display: flex; align-items: center; gap: 12px;' })),
       hasUni: !!st.ou,
       filOpts: PROFILES.filter(p => p.uniId === st.ou).map(p => ({ label: p.filName[st.lang], pick: () => this.setState({ of: p.id, ol: null }), style: opt(st.of === p.id) })),
       hasFil: !!st.of,
@@ -662,7 +682,7 @@ class Component extends DCLogic {
       backFromPaper: () => this.setState({ screen: st.from === 'downloads' ? 'downloads' : 'subject' }),
       downloads, dlCount: downloads.length, noDownloads: downloads.length === 0,
       goHome: () => this.setState({ screen: 'home' }),
-      hdrHome: ['home', 'intro', 'onboarding', 'account'].includes(st.screen), hdrSub: !['home', 'intro', 'onboarding', 'account'].includes(st.screen),
+      hdrHome: ['home', 'intro', 'onboarding', 'account', 'secteur'].includes(st.screen) || (st.secteur === 'priv' && st.screen === 'ecole' && !(st.ecoStuCode && st.ecoStuSchool)), hdrSub: !['home', 'intro', 'onboarding', 'account', 'secteur'].includes(st.screen) && !(st.secteur === 'priv' && st.screen === 'ecole' && !(st.ecoStuCode && st.ecoStuSchool)),
       hdrTitle: ({ subject: subj[1], paper: (st.doc && st.doc.title) || t.sujets, exam: t.mockExam, photo: t.photoTitle, form: t.formTitle, plus: t.plus, fiches: t.fiches, edt: t.navEdt, plan: t.planTitle, assistant: t.ai, lib: t.libTitle, orient: t.orTitle, bank: t.bankTitle, downloads: t.dl, ecole: t.ecoTitle, cours: t.crsTitle, annonces: t.annTabTitle, notes: t.notesTitle, releve: t.relTitle })[st.screen] || 'Campus MLF',
       hdrBack: () => st.screen === 'releve' ? this.setState({ screen: st.relFrom === 'ecole' ? 'ecole' : 'notes', openDd: null }) : this.setState({ screen: st.screen === 'paper' ? (st.from === 'downloads' ? 'downloads' : st.from === 'bank' ? 'bank' : 'subject') : st.screen === 'exam' ? 'paper' : ['fiches', 'plus'].includes(st.screen) ? 'subject' : 'home', openDd: null }),
       hasTrends: subj[0] === 'alg', noTrends: subj[0] !== 'alg', trendBox: subj[0] === 'alg' || !bankOn,
