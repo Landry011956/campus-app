@@ -1,8 +1,10 @@
 // Campus MLF — espace établissement : calculs partagés (application et serveur).
-// Moyenne d'une matière = 30 % contrôle continu + 70 % examen (notes sur 20).
-const ECO_W = [0.3, 0.7];
+// Moyenne d'une matière = moyenne pondérée des composantes fixées par l'enseignant (par défaut CC 30 %, examen 70 %), notes sur 20.
+const ECO_POND = [['cc', 'CC', 30], ['ex', 'Examen', 70]];
+function ecoPond(D, cls, sid) { const p = (D.pond || {})[cls + '#' + sid]; return Array.isArray(p) && p.length ? p : ECO_POND; }
+function ecoVal(v, k) { if (Array.isArray(v)) return k === 'cc' ? v[0] : k === 'ex' ? v[1] : null; return v && v[k] != null ? v[k] : null; }
 function ecoNum(v) { if (v === '' || v == null) return null; const n = Number(String(v).replace(',', '.')); return isNaN(n) ? NaN : Math.max(0, Math.min(20, Math.round(n * 100) / 100)); }
-function ecoMoy(v) { if (!v || v[0] == null || v[1] == null) return null; return Math.round((ECO_W[0] * v[0] + ECO_W[1] * v[1]) * 100) / 100; }
+function ecoMoy(v, pond) { pond = pond || ECO_POND; let s = 0, w = 0; for (const c of pond) { const x = ecoVal(v, c[0]); if (x == null) return null; s += x * c[2]; w += c[2]; } return w ? Math.round(s / w * 100) / 100 : null; }
 function ecoRank(map) {
   const v = Object.keys(map).filter(k => map[k] != null).map(k => [k, map[k]]).sort((a, b) => b[1] - a[1]);
   const r = {}; v.forEach((x, i) => { r[x[0]] = i > 0 && x[1] === v[i - 1][1] ? r[v[i - 1][0]] : i + 1; });
@@ -10,7 +12,7 @@ function ecoRank(map) {
 }
 function ecoCalc(D, cls, mats, ids) {
   const N = (D.notes && D.notes[cls]) || {}, out = { m: {}, g: {} };
-  mats.forEach(m => { const mm = {}; ids.forEach(i => { mm[i] = ecoMoy((N[m[0]] || {})[i]); }); const rk = ecoRank(mm); out.m[m[0]] = { moy: mm, rank: rk.r, n: rk.n }; });
+  mats.forEach(m => { const mm = {}, pd = ecoPond(D, cls, m[0]); ids.forEach(i => { mm[i] = ecoMoy((N[m[0]] || {})[i], pd); }); const rk = ecoRank(mm); out.m[m[0]] = { moy: mm, rank: rk.r, n: rk.n }; });
   const gm = {}; ids.forEach(i => { let s = 0, c = 0; mats.forEach(m => { const v = out.m[m[0]].moy[i]; if (v != null) { s += v * m[2]; c += m[2]; } }); gm[i] = c ? Math.round(s / c * 100) / 100 : null; });
   const gr = ecoRank(gm); out.g = { moy: gm, rank: gr.r, n: gr.n };
   return out;
@@ -18,7 +20,7 @@ function ecoCalc(D, cls, mats, ids) {
 function ecoReport(D, cls, iid, mats) {
   const me = String(iid), ids = (D.ins || []).filter(x => x.cls === cls && x.st === 'ok').map(x => String(x.id));
   const c = ecoCalc(D, cls, mats, ids), ins = (D.ins || []).find(x => String(x.id) === me) || {};
-  const rows = mats.map(m => { const v = ((((D.notes || {})[cls] || {})[m[0]]) || {})[me] || [null, null], k = c.m[m[0]]; return { sid: m[0], name: m[1], cr: m[2], cc: v[0], ex: v[1], moy: k.moy[me], rank: k.rank[me] || null, n: k.n }; });
+  const rows = mats.map(m => { const v = ((((D.notes || {})[cls] || {})[m[0]]) || {})[me] || null, k = c.m[m[0]]; return { sid: m[0], name: m[1], cr: m[2], comps: ecoPond(D, cls, m[0]).map(q => ({ k: q[0], name: q[1], w: q[2], v: ecoVal(v, q[0]) })), moy: k.moy[me], rank: k.rank[me] || null, n: k.n }; });
   const done = rows.filter(r => r.moy != null);
   return { insName: ins.insName || '', cls, rows, gen: { moy: c.g.moy[me], rank: c.g.rank[me] || null, n: c.g.n, complete: rows.length > 0 && done.length === rows.length, crOk: done.filter(r => r.moy >= 10).reduce((a, r) => a + r.cr, 0), crTot: rows.reduce((a, r) => a + r.cr, 0) } };
 }
@@ -31,9 +33,12 @@ function ecoApply(D, op, ens) {
   if (k === 'delAnn' || k === 'delDoc') { const L = k === 'delAnn' ? D.ann : D.docs, x = L.find(y => y.id === op[1]); if (!x || (ens && x.by !== by)) return false; L.splice(L.indexOf(x), 1); return true; }
   if (k === 'doc') { const d = op[1] || {}, ti = String(d.dtitle || '').trim().slice(0, 100), u = String(d.url || '').trim(); if (!ti || !d.cls || !mine(d.cls, d.sid || '') || (ens && !d.sid)) return false; if (u && !/^https:\/\/\S+$/.test(u)) return false;
     D.docs.push({ id: d.id, cls: d.cls, sid: d.sid || '', kind: ['cours', 'td', 'sujet'].indexOf(d.kind) >= 0 ? d.kind : 'td', dtitle: ti, url: u.slice(0, 400), by }); return true; }
-  if (k === 'note') { const cls = op[1], sid = op[2], iid = String(op[3]), cc = ecoNum(op[4]), ex = ecoNum(op[5]); if (!mine(cls, sid) || Number.isNaN(cc) || Number.isNaN(ex)) return false;
+  if (k === 'note') { const cls = op[1], sid = op[2], iid = String(op[3]), key = String(op[4] || ''), n = ecoNum(op[5]); if (!mine(cls, sid) || Number.isNaN(n) || !ecoPond(D, cls, sid).some(q => q[0] === key)) return false;
     if (!(D.ins || []).some(x => String(x.id) === iid && x.cls === cls)) return false;
-    D.notes[cls] = D.notes[cls] || {}; D.notes[cls][sid] = D.notes[cls][sid] || {}; D.notes[cls][sid][iid] = [cc, ex]; return true; }
+    D.notes[cls] = D.notes[cls] || {}; D.notes[cls][sid] = D.notes[cls][sid] || {}; const cur = D.notes[cls][sid][iid], o = Array.isArray(cur) ? { cc: cur[0], ex: cur[1] } : Object.assign({}, cur || {}); o[key] = n; D.notes[cls][sid][iid] = o; return true; }
+  if (k === 'pond') { const key = String(op[1] || ''), p = key.split('#'), L = op[2]; if (p.length !== 2 || !mine(p[0], p[1]) || !Array.isArray(L) || !L.length || L.length > 6) return false;
+    const seen = {}, out = []; for (const q of L) { const kk = String(q && q[0] || ''), nm = String(q && q[1] || '').trim().slice(0, 20), w = Math.round(Number(q && q[2])); if (!/^[a-z0-9]{1,8}$/.test(kk) || seen[kk] || !nm || !(w >= 1 && w <= 100)) return false; seen[kk] = 1; out.push([kk, nm, w]); }
+    if (out.reduce((a, q) => a + q[2], 0) !== 100) return false; D.pond = D.pond || {}; D.pond[key] = out; return true; }
   const ck = key => { const p = String(key || '').split('#'); return p.length === 2 && !!p[1] && mine(p[0], p[1]); };
   D.crs = D.crs || {};
   if (k === 'sec') { const key = op[1], x = op[2] || {}, nm = String(x.name || '').trim().slice(0, 40); if (!nm || !ck(key)) return false; const C = D.crs[key] = D.crs[key] || { secs: [] }; if (C.secs.length >= 20) return false; C.secs.push({ id: x.id, name: nm, items: [] }); return true; }
