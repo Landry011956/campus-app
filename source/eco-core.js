@@ -95,6 +95,10 @@ function ecoApply(D, op, ens, who) {
     for (const q of qs) { const tx = String(q && q.q || '').trim().slice(0, 300), o = Array.isArray(q && q.o) ? q.o.map(z => String(z || '').trim().slice(0, 150)) : [], a = Math.round(Number(q && q.a));
       if (!tx || o.length < 2 || o.length > 6 || o.some(z => !z) || !(a >= 0 && a < o.length)) return false; out.push({ q: tx, o, a }); }
     (D.qcm[key] = D.qcm[key] || []).push({ id: x.id, title: ti, dur, from, to, qs: out, by, ts: Date.now() }); return true; }
+  // Paiements déclarés par un étudiant ou un parent : la comptabilité les valide (devient un paiement) ou les rejette.
+  if (k === 'declOk' || k === 'declKo') { if (ens) return false; const x = (D.decl || []).find(y => y.id === op[1] && y.st === 'wait'); if (!x) return false;
+    x.st = k === 'declOk' ? 'ok' : 'ko'; x.done = { by: by || 'Administration', ts: Date.now() };
+    if (k === 'declOk') { const F = D.frais = D.frais || {}; F.pay = F.pay || {}; const L = F.pay[String(x.iid)] = F.pay[String(x.iid)] || []; L.push({ id: 'd' + x.id, amt: x.amt, date: x.date, mode: x.mode, ref: x.ref, by: (by || 'Administration') + ' (déclaré en ligne)', ts: Date.now() }); } return true; }
   const ck = key => { const p = String(key || '').split('#'); return p.length === 2 && !!p[1] && mine(p[0], p[1]); };
   D.crs = D.crs || {};
   if (k === 'sec') { const key = op[1], x = op[2] || {}, nm = String(x.name || '').trim().slice(0, 40); if (!nm || !ck(key)) return false; const C = D.crs[key] = D.crs[key] || { secs: [] }; if (C.secs.length >= 20) return false; C.secs.push({ id: x.id, name: nm, items: [] }); return true; }
@@ -141,3 +145,18 @@ function ecoWork(D, ins, key, R, now, today) { const me = String(ins.id), dn = D
     return { id: Q.id, title: Q.title, dur: Q.dur, from: Q.from, to: Q.to, n: Q.qs.length, by: Q.by, state: r ? (r.end ? 'done' : 'running') : today < Q.from ? 'soon' : closed ? 'closed' : 'open', left, start: r ? r.start : null,
       score: r && r.end ? r.score : null, ok: r && r.end ? r.ok : null, late: !!(r && r.late), qs: running || (r && r.end) || closed ? Q.qs.map((q, i) => ({ q: q.q, o: q.o, a: closed ? q.a : null, mine: r && r.ans ? r.ans[i] : null })) : [] }; });
   return { devs, qcms }; }
+// Déclaration de paiement (étudiant ou parent) : en attente de vérification par la comptabilité.
+function ecoDecl(D, ins, x, who, now) { const amt = Math.round(Number(x && x.amt)), date = String(x && x.date || ''), mode = ['mtn', 'om', 'bq', 'esp', 'autre'].indexOf(x && x.mode) >= 0 ? x.mode : 'mtn', ref = String(x && x.ref || '').trim().slice(0, 40);
+  if (!(amt >= 100 && amt <= 1e8) || !/^\d{4}-\d{2}-\d{2}$/.test(date) || ref.length < 3) return false; D.decl = D.decl || [];
+  if (D.decl.filter(y => String(y.iid) === String(ins.id) && y.st === 'wait').length >= 5 || D.decl.some(y => y.ref === ref && y.st !== 'ko')) return false;
+  D.decl.unshift({ id: now, iid: String(ins.id), amt, date, mode, ref, who: String(who || '').slice(0, 80), ts: now, st: 'wait' }); D.decl = D.decl.slice(0, 500); return true; }
+// Alertes SMS / WhatsApp préparées après une opération (envoyées seulement quand un fournisseur est branché).
+// Renvoie [{ tel, txt }] selon les réglages D.alert = { on, notes, abs, dev }.
+function ecoAlerts(D, op, schoolName, nameOf) { const A = D.alert || {}; if (!A.on || !Array.isArray(op)) return []; const k = op[0], out = [], sn0 = String(schoolName || '').trim(), sn = sn0.length > 32 ? sn0.slice(0, 30).replace(/\s+\S*$/, '') + '…' : sn0;
+  const parsOf = iid => (D.par || []).filter(p => !p.off && p.tel && (p.kids || []).some(z => String(z) === String(iid)));
+  const stu = iid => (D.ins || []).find(x => String(x.id) === String(iid)), subj = (cls, sid) => nameOf ? nameOf(cls, sid) : ((((D.mat || {})[cls]) || []).find(m => m[0] === sid) || [0, sid])[1];
+  const add = (tel, txt) => { tel = String(tel || '').replace(/[^0-9+]/g, ''); if (tel.length >= 8 && !out.some(x => x.tel === tel && x.txt === txt)) out.push({ tel, txt: (sn ? sn + ' : ' : '') + txt }); };
+  if (k === 'pubNotes' && op[2] && A.notes) { const p = String(op[1]).split('#'); ecoPop(D, p[0], p[1]).forEach(iid => { const x = stu(iid); if (!x) return; const t = 'notes publiées en ' + subj(p[0], p[1]) + '. Voir l’application Campus MLF.'; if (x.tel) add(x.tel, t); parsOf(iid).forEach(q => add(q.tel, 'notes publiées en ' + subj(p[0], p[1]) + ' pour ' + x.insName + '. Voir Campus MLF.')); }); }
+  if (k === 'pres' && op[5] === 'A' && A.abs) { const x = stu(op[4]); if (x) parsOf(op[4]).forEach(q => add(q.tel, 'absence signalée pour ' + x.insName + ' en ' + subj(op[1], op[3]) + ' le ' + String(op[2]).split('-').reverse().join('/') + '.')); }
+  if (k === 'dev' && A.dev) { const p = String(op[1]).split('#'), d = op[2] || {}; ecoPop(D, p[0], p[1]).forEach(iid => { const x = stu(iid); if (x && x.tel) add(x.tel, 'nouveau devoir en ' + subj(p[0], p[1]) + ' : ' + String(d.title || '').slice(0, 50) + ', à rendre avant le ' + String(d.due || '').replace('T', ' ').split(' ')[0].split('-').reverse().join('/') + '.'); }); }
+  return out.slice(0, 400); }
