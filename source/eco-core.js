@@ -82,6 +82,19 @@ function ecoApply(D, op, ens, who) {
     const p = op[2] || {}, amt = Math.round(Number(p.amt)), date = String(p.date || ''), mode = ['esp', 'mtn', 'om', 'bq', 'autre'].indexOf(p.mode) >= 0 ? p.mode : 'esp';
     if (!(amt >= 1 && amt <= 1e8) || !/^\d{4}-\d{2}-\d{2}$/.test(date) || p.id == null) return false; const L = F.pay[iid] = F.pay[iid] || []; if (L.length >= 80 || L.some(x => x.id === p.id)) return false;
     L.push({ id: p.id, amt, date, mode, ref: String(p.ref || '').trim().slice(0, 40), by: by || 'Administration', ts: Date.now() }); return true; }
+  // Devoirs et QCM (définis par l'enseignant d'une matière) ; notes et commentaires des devoirs.
+  if (k === 'dev' || k === 'delDev' || k === 'qcm' || k === 'delQcm' || k === 'devNote') { const key = String(op[1] || ''), p = key.split('#'); if (p.length !== 2 || !p[1] || !mine(p[0], p[1])) return false;
+    const F = k === 'dev' || k === 'delDev' ? 'dev' : 'qcm'; D[F] = D[F] || {};
+    if (k === 'delDev' || k === 'delQcm') { const L = D[F][key] || [], n = L.length; D[F][key] = L.filter(x => x.id !== op[2]); return D[F][key].length !== n; }
+    if (k === 'devNote') { if (!(D.dev[key] || []).some(x => x.id === op[2])) return false; const iid = String(op[3]), n = ecoNum(op[4]); if (Number.isNaN(n) || ecoPop(D, p[0], p[1]).indexOf(iid) < 0) return false;
+      D.dnote = D.dnote || {}; const M = D.dnote[op[2]] = D.dnote[op[2]] || {}; M[iid] = { note: n, com: String(op[5] || '').trim().slice(0, 300), by: by || 'Administration', ts: Date.now() }; return true; }
+    const x = op[2] || {}, ti = String(x.title || '').trim().slice(0, 100); if (!ti || x.id == null || (D[F][key] || []).length >= 40 || (D[F][key] || []).some(y => y.id === x.id)) return false;
+    if (k === 'dev') { const due = String(x.due || ''); if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(due)) return false; (D.dev[key] = D.dev[key] || []).push({ id: x.id, title: ti, txt: String(x.txt || '').trim().slice(0, 1500), due, by, ts: Date.now() }); return true; }
+    const dur = Math.round(Number(x.dur)), from = String(x.from || ''), to = String(x.to || ''), qs = Array.isArray(x.qs) ? x.qs : [];
+    if (!(dur >= 1 && dur <= 180) || !/^\d{4}-\d{2}-\d{2}$/.test(from) || !/^\d{4}-\d{2}-\d{2}$/.test(to) || to < from || !qs.length || qs.length > 40) return false; const out = [];
+    for (const q of qs) { const tx = String(q && q.q || '').trim().slice(0, 300), o = Array.isArray(q && q.o) ? q.o.map(z => String(z || '').trim().slice(0, 150)) : [], a = Math.round(Number(q && q.a));
+      if (!tx || o.length < 2 || o.length > 6 || o.some(z => !z) || !(a >= 0 && a < o.length)) return false; out.push({ q: tx, o, a }); }
+    (D.qcm[key] = D.qcm[key] || []).push({ id: x.id, title: ti, dur, from, to, qs: out, by, ts: Date.now() }); return true; }
   const ck = key => { const p = String(key || '').split('#'); return p.length === 2 && !!p[1] && mine(p[0], p[1]); };
   D.crs = D.crs || {};
   if (k === 'sec') { const key = op[1], x = op[2] || {}, nm = String(x.name || '').trim().slice(0, 40); if (!nm || !ck(key)) return false; const C = D.crs[key] = D.crs[key] || { secs: [] }; if (C.secs.length >= 20) return false; C.secs.push({ id: x.id, name: nm, items: [] }); return true; }
@@ -109,3 +122,22 @@ function ecoFees(D, ins, today) { const F = D.frais || {}, T = (((F.conf || {})[
   return { on: T.length > 0, total, paid, rest: Math.max(0, total - paid), late: paid < dueNow, lateAmt: Math.max(0, dueNow - paid), tr, pays: P.slice().sort((a, b) => String(b.date).localeCompare(String(a.date))).slice(0, 30) }; }
 // Relevé bloqué : seulement si l'établissement l'a décidé (règle « bloq ») et qu'une tranche échue n'est pas payée.
 function ecoBloq(D, fees) { return !!ecoRegle(D).bloq && !!fees && !!fees.late; }
+// QCM : note sur 20 = bonnes réponses / nombre de questions.
+function ecoQcmScore(Q, ans) { const A = Array.isArray(ans) ? ans : []; let ok = 0; Q.qs.forEach((q, i) => { if (Number(A[i]) === q.a && A[i] !== null && A[i] !== '') ok++; }); return { ok, n: Q.qs.length, score: Math.round(ok / Q.qs.length * 2000) / 100 }; }
+// Action d'un étudiant (rendu de devoir, début / envoi de QCM, message au forum). R = { rendu, qrep, forum } de l'étudiant ; now en ms.
+function ecoStuAct(D, ins, a, R, now, today) { const me = String(ins.id), mats = k => { const p = String(k || '').split('#'); return ecoPop(D, p[0], p[1]).indexOf(me) >= 0; };
+  const findIn = (F, id) => { for (const k of Object.keys(D[F] || {})) { const x = (D[F][k] || []).find(y => y.id === id); if (x) return [k, x]; } return null; };
+  if (a.act === 'rendu') { const f = findIn('dev', a.id); if (!f || !mats(f[0])) return 'bad'; const tx = String(a.txt || '').trim().slice(0, 2000); if (!tx && !a.fid && !a.data) return 'bad';
+    const nowS = new Date(now + 3600e3).toISOString().slice(0, 16); R.rendu[a.id] = { txt: tx, fid: String(a.fid || '').slice(0, 40), fname: String(a.fname || '').slice(0, 120), ts: now, late: nowS > f[1].due }; if (a.data) R.rendu[a.id].data = a.data; return 'ok'; }
+  if (a.act === 'qStart' || a.act === 'qSend') { const f = findIn('qcm', a.id); if (!f || !mats(f[0])) return 'bad'; const Q = f[1], r = R.qrep[a.id];
+    if (a.act === 'qStart') { if (r) return 'already'; if (today < Q.from || today > Q.to) return 'closed'; R.qrep[a.id] = { start: now }; return 'ok'; }
+    if (!r || r.end) return 'bad'; const sc = ecoQcmScore(Q, a.ans); R.qrep[a.id] = Object.assign(r, { end: now, ans: (Array.isArray(a.ans) ? a.ans : []).slice(0, Q.qs.length).map(z => z == null || z === '' ? null : Number(z)), late: now > r.start + Q.dur * 60000 + 60000 }, sc); return 'ok'; }
+  if (a.act === 'forum') { if (!mats(a.k)) return 'bad'; const tx = String(a.txt || '').trim().slice(0, 600); if (!tx) return 'bad'; R.post = { id: a.pid || now, k: a.k, iid: me, name: ins.insName, txt: tx, ts: now }; return 'ok'; }
+  return 'bad'; }
+// Vue étudiant des devoirs et QCM d'une matière (sans les bonnes réponses tant que le QCM est ouvert).
+function ecoWork(D, ins, key, R, now, today) { const me = String(ins.id), dn = D.dnote || {};
+  const devs = ((D.dev || {})[key] || []).map(x => ({ id: x.id, title: x.title, txt: x.txt, due: x.due, by: x.by, mine: (R.rendu || {})[x.id] || null, grade: (dn[x.id] || {})[me] || null }));
+  const qcms = ((D.qcm || {})[key] || []).map(Q => { const r = (R.qrep || {})[Q.id] || null, closed = today > Q.to, running = !!r && !r.end, left = running ? Math.max(0, r.start + Q.dur * 60000 - now) : 0;
+    return { id: Q.id, title: Q.title, dur: Q.dur, from: Q.from, to: Q.to, n: Q.qs.length, by: Q.by, state: r ? (r.end ? 'done' : 'running') : today < Q.from ? 'soon' : closed ? 'closed' : 'open', left, start: r ? r.start : null,
+      score: r && r.end ? r.score : null, ok: r && r.end ? r.ok : null, late: !!(r && r.late), qs: running || (r && r.end) || closed ? Q.qs.map((q, i) => ({ q: q.q, o: q.o, a: closed ? q.a : null, mine: r && r.ans ? r.ans[i] : null })) : [] }; });
+  return { devs, qcms }; }
