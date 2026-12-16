@@ -14,6 +14,7 @@
 //    étudiant = numéro + mot de passe, enseignant / administration = code + mot de passe ; notes pondérées par l'enseignant (/ecole/moi)
 //    fichiers de cours jusqu'à 1,9 Mo stockés dans D1 (table fichiers, 300 Mo max par école) (/ecole/fichier)
 //    travail en ligne : devoirs rendus (fichier ou texte), QCM chronométrés notés par le serveur, forum par matière (/ecole/etu, /ecole/forum)
+//    pilotage du promoteur : rapport du lundi (file d'attente + envoi programmé par Cron), pointage QR des enseignants et vacations, reçus de paiement vérifiables (/ecole/recu, /verif)
 //    alertes SMS / WhatsApp préparées en file d'attente (aucun envoi tant qu'aucun fournisseur n'est branché) ; paiements Mobile Money déclarés par l'étudiant ou le parent puis validés par la comptabilité (/ecole/decl)
 //    vie scolaire : rôles de l'administration (direction, scolarité, chef de département, comptable, surveillant), parents, présences, frais de scolarité
 
@@ -355,6 +356,20 @@ function ecoApply(D, op, ens, who) {
     for (const q of qs) { const tx = String(q && q.q || '').trim().slice(0, 300), o = Array.isArray(q && q.o) ? q.o.map(z => String(z || '').trim().slice(0, 150)) : [], a = Math.round(Number(q && q.a));
       if (!tx || o.length < 2 || o.length > 6 || o.some(z => !z) || !(a >= 0 && a < o.length)) return false; out.push({ q: tx, o, a }); }
     (D.qcm[key] = D.qcm[key] || []).push({ id: x.id, title: ti, dur, from, to, qs: out, by, ts: Date.now() }); return true; }
+  // Pointage des enseignants par QR de salle (heure du serveur) : arrivée puis départ ; la direction valide les heures, corrige ou ajoute un oubli.
+  if (k === 'pointe') { if (!ens || ens.id == null) return false; const S = (D.salles || []).find(x => String(x.id) === String(op[1]) && !!x.tok && x.tok === String(op[2] || '')); if (!S) return false;
+    const now = Date.now(), day = ecoDay(now), P = D.pointe = D.pointe || [], open = P.find(x => x.eid === ens.id && x.date === day && !x.out && !x.del && !x.man);
+    if (op[3] === 'out') { if (!open) return false; open.out = now; open.sout = S.name; open.h = Math.min(8, Math.max(0, Math.round((now - open.in) / 9e5) / 4)); return true; }
+    if (open) return false; P.unshift({ id: now, eid: ens.id, ename: String(ens.name || '').slice(0, 80), salle: S.name, date: day, in: now }); D.pointe = P.slice(0, 3000); return true; }
+  if (k === 'pointeVal' || k === 'pointeDel') { if (ens) return false; const x = (D.pointe || []).find(y => y.id === op[1] && !y.del); if (!x) return false;
+    if (k === 'pointeDel') { x.del = { by: by || 'Administration', ts: Date.now() }; return true; }
+    const h = Math.round(Number(op[2]) * 4) / 4; if (!(h >= 0 && h <= 12)) return false; x.hv = h; x.val = { by: by || 'Administration', ts: Date.now() }; return true; }
+  if (k === 'pointeAdd') { if (ens) return false; const x = op[1] || {}, e = (D.ens || []).find(y => y.id === x.eid), h = Math.round(Number(x.h) * 4) / 4, dt = String(x.date || '');
+    if (!e || x.id == null || !(h > 0 && h <= 12) || !/^\d{4}-\d{2}-\d{2}$/.test(dt) || (D.pointe || []).some(y => y.id === x.id)) return false;
+    D.pointe = D.pointe || []; D.pointe.unshift({ id: x.id, eid: e.id, ename: e.name, salle: String(x.salle || '').trim().slice(0, 40) || '—', date: dt, man: 1, h, hv: h, val: { by: by || 'Administration', ts: Date.now() } }); D.pointe = D.pointe.slice(0, 3000); return true; }
+  // Rapport du lundi mis en file d'attente pour le promoteur (envoi réel quand un fournisseur SMS / WhatsApp est branché).
+  if (k === 'rapport') { if (ens) return false; const tel = String(op[1] || '').replace(/[^0-9+]/g, ''), tx = String(op[2] || '').trim(); if (tel.length < 8 || !tx || tx.length > 3000) return false;
+    D.pilot = Object.assign({}, D.pilot, { last: Date.now(), lastBy: by || 'Administration' }); return true; }
   // Paiements déclarés par un étudiant ou un parent : la comptabilité les valide (devient un paiement) ou les rejette.
   if (k === 'declOk' || k === 'declKo') { if (ens) return false; const x = (D.decl || []).find(y => y.id === op[1] && y.st === 'wait'); if (!x) return false;
     x.st = k === 'declOk' ? 'ok' : 'ko'; x.done = { by: by || 'Administration', ts: Date.now() };
@@ -412,7 +427,8 @@ function ecoDecl(D, ins, x, who, now) { const amt = Math.round(Number(x && x.amt
   D.decl.unshift({ id: now, iid: String(ins.id), amt, date, mode, ref, who: String(who || '').slice(0, 80), ts: now, st: 'wait' }); D.decl = D.decl.slice(0, 500); return true; }
 // Alertes SMS / WhatsApp préparées après une opération (envoyées seulement quand un fournisseur est branché).
 // Renvoie [{ tel, txt }] selon les réglages D.alert = { on, notes, abs, dev }.
-function ecoAlerts(D, op, schoolName, nameOf) { const A = D.alert || {}; if (!A.on || !Array.isArray(op)) return []; const k = op[0], out = [], sn0 = String(schoolName || '').trim(), sn = sn0.length > 32 ? sn0.slice(0, 30).replace(/\s+\S*$/, '') + '…' : sn0;
+function ecoAlerts(D, op, schoolName, nameOf) { if (Array.isArray(op) && op[0] === 'rapport') { const tel = String(op[1] || '').replace(/[^0-9+]/g, ''); return tel.length >= 8 ? [{ tel, txt: String(op[2] || '').slice(0, 3000) }] : []; }
+  const A = D.alert || {}; if (!A.on || !Array.isArray(op)) return []; const k = op[0], out = [], sn0 = String(schoolName || '').trim(), sn = sn0.length > 32 ? sn0.slice(0, 30).replace(/\s+\S*$/, '') + '…' : sn0;
   const parsOf = iid => (D.par || []).filter(p => !p.off && p.tel && (p.kids || []).some(z => String(z) === String(iid)));
   const stu = iid => (D.ins || []).find(x => String(x.id) === String(iid)), subj = (cls, sid) => nameOf ? nameOf(cls, sid) : ((((D.mat || {})[cls]) || []).find(m => m[0] === sid) || [0, sid])[1];
   const add = (tel, txt) => { tel = String(tel || '').replace(/[^0-9+]/g, ''); if (tel.length >= 8 && !out.some(x => x.tel === tel && x.txt === txt)) out.push({ tel, txt: (sn ? sn + ' : ' : '') + txt }); };
@@ -420,6 +436,63 @@ function ecoAlerts(D, op, schoolName, nameOf) { const A = D.alert || {}; if (!A.
   if (k === 'pres' && op[5] === 'A' && A.abs) { const x = stu(op[4]); if (x) parsOf(op[4]).forEach(q => add(q.tel, 'absence signalée pour ' + x.insName + ' en ' + subj(op[1], op[3]) + ' le ' + String(op[2]).split('-').reverse().join('/') + '.')); }
   if (k === 'dev' && A.dev) { const p = String(op[1]).split('#'), d = op[2] || {}; ecoPop(D, p[0], p[1]).forEach(iid => { const x = stu(iid); if (x && x.tel) add(x.tel, 'nouveau devoir en ' + subj(p[0], p[1]) + ' : ' + String(d.title || '').slice(0, 50) + ', à rendre avant le ' + String(d.due || '').replace('T', ' ').split(' ')[0].split('-').reverse().join('/') + '.'); }); }
   return out.slice(0, 400); }
+// Date du jour au Cameroun (UTC+1), AAAA-MM-JJ.
+function ecoDay(now) { return new Date((now || Date.now()) + 3600e3).toISOString().slice(0, 10); }
+// Heures et vacations d'un mois (AAAA-MM) par enseignant : heures validées, à valider, pointages ouverts (départ non pointé), montant = heures validées × taux horaire.
+function ecoVac(D, ym) { const out = (D.ens || []).filter(e => !e.off).map(e => ({ eid: e.id, name: e.name, vac: !!e.vac, taux: Math.max(0, Math.round(Number(e.taux) || 0)), hv: 0, hw: 0, open: 0, n: 0, amt: 0 }));
+  (D.pointe || []).forEach(x => { if (x.del || String(x.date).slice(0, 7) !== ym) return; const r = out.find(y => y.eid === x.eid); if (!r) return; r.n++;
+    if (x.val) r.hv += Number(x.hv) || 0; else if (x.out) r.hw += Number(x.h) || 0; else r.open++; });
+  out.forEach(r => { r.hv = Math.round(r.hv * 100) / 100; r.hw = Math.round(r.hw * 100) / 100; r.amt = Math.round(r.hv * r.taux); }); return out; }
+// Pilotage de l'établissement à une date : argent (encaissé, reste dû, retards, rentrées prévues), étudiants à relancer, filières, absences, décrochage, vacations.
+// opt = { clsName(cls), filName(fk, cls), matsOf(cls) }.
+function ecoPilot(D, today, opt) { opt = opt || {}; const cn = opt.clsName || (c => String(c).replace('|', ' · ')), fn = opt.filName || (fk => fk), matsOf = opt.matsOf || (c => ((D.mat || {})[c]) || []), R = ecoRegle(D);
+  const T0 = Date.parse(today + 'T12:00:00Z'), ago = d => Math.round((T0 - Date.parse(String(d).slice(0, 10) + 'T12:00:00Z')) / 864e5), plus = k => new Date(T0 + k * 864e5).toISOString().slice(0, 10);
+  const ins = (D.ins || []).filter(x => x.st === 'ok'), PAY = (D.frais || {}).pay || {}, G = {}, telOf = x => { const p = (D.par || []).find(q => !q.off && q.tel && (q.kids || []).some(z => String(z) === String(x.id))); return p ? p.tel : x.tel || ''; };
+  const P = { today, from: plus(-6), n: ins.length, wait: (D.ins || []).filter(x => x.st === 'wait').length, got7: 0, gotAll: 0, rest: 0, lateAmt: 0, lateN: 0, dueNow: 0, paidDue: 0, tres30: 0, late: [], relance: [], fil: [], abs7: 0, ret7: 0, decro: [], weak: [], decl: (D.decl || []).filter(x => x.st === 'wait').length, notesMiss: 0, mats: 0, vac: [], vacDue: 0, vacW: 0, vacOpen: 0, feesOn: false };
+  const st = {}; ins.forEach(x => { st[String(x.id)] = x; });
+  ins.forEach(x => { const f = ecoFees(D, x, today), fk = String(x.cls).split('|')[0], g = G[fk] = G[fk] || { k: fk, name: fn(fk, x.cls), n: 0, due: 0, paid: 0, late: 0, A: 0, moyS: 0, moyN: 0, fail: 0 }; g.n++;
+    (PAY[String(x.id)] || []).forEach(p => { if (p.del) return; P.gotAll += p.amt; const a = ago(p.date); if (a >= 0 && a < 7) P.got7 += p.amt; });
+    if (!f.on) return; P.feesOn = true; const dueNow = f.tr.filter(t => t.due <= today).reduce((a, t) => a + t.amt, 0); P.dueNow += dueNow; P.paidDue += Math.min(f.paid, dueNow); g.due += dueNow; g.paid += Math.min(f.paid, dueNow); P.rest += f.rest;
+    let cum = 0; f.tr.forEach(t => { const cov = Math.max(0, Math.min(t.amt, f.paid - cum)); cum += t.amt; if (t.due > today && t.due <= plus(30)) P.tres30 += t.amt - cov; });
+    if (f.late) { P.lateN++; P.lateAmt += f.lateAmt; g.late++; const t1 = f.tr.find(t => t.st === 'late'), days = t1 ? ago(t1.due) : 0; P.late.push({ iid: x.id, name: x.insName, cls: x.cls, clsName: cn(x.cls), amt: f.lateAmt, days, tel: telOf(x) }); } });
+  P.late.sort((a, b) => b.days > 60 && a.days <= 60 ? 1 : a.days > 60 && b.days <= 60 ? -1 : b.amt - a.amt || b.days - a.days); P.relance = P.late.filter(r => r.days > 60).slice(0, 10);
+  const A30 = {}; Object.keys(D.pres || {}).forEach(k => { const p = k.split('#'), a = ago(p[1]); if (!(a >= 0 && a < 30)) return; const E = D.pres[k] || {};
+    Object.keys(E).forEach(i => { if (i === '_' || !st[i]) return; if (E[i] === 'A') { A30[i] = (A30[i] || 0) + 1; if (a < 7) { P.abs7++; const g = G[String(st[i].cls).split('|')[0]]; if (g) g.A++; } } else if (E[i] === 'R' && a < 7) P.ret7++; }); });
+  P.decro = Object.keys(A30).filter(i => A30[i] >= 3).map(i => ({ iid: st[i].id, name: st[i].insName, cls: st[i].cls, clsName: cn(st[i].cls), n: A30[i], tel: telOf(st[i]) })).sort((a, b) => b.n - a.n);
+  [...new Set(ins.map(x => x.cls))].forEach(c => { const mats = matsOf(c) || [], cache = {}, g = G[String(c).split('|')[0]];
+    mats.forEach(m => { P.mats++; const S = ecoSubj(D, c, m[0], cache); if (!Object.keys(S.moy).some(i => S.moy[i] != null)) P.notesMiss++; });
+    ins.filter(x => x.cls === c).forEach(x => { let s = 0, w = 0; mats.forEach(m => { const v = ecoSubj(D, c, m[0], cache).moy[String(x.id)]; if (v != null) { s += v * (m[2] || 1); w += (m[2] || 1); } });
+      if (!w) return; const moy = Math.round(s / w * 100) / 100; g.moyS += moy; g.moyN++; if (moy < R.seuil) g.fail++; if (moy < 8) P.weak.push({ iid: x.id, name: x.insName, clsName: cn(c), moy }); }); });
+  P.weak.sort((a, b) => a.moy - b.moy);
+  P.fil = Object.values(G).map(g => ({ k: g.k, name: g.name, n: g.n, taux: g.due ? Math.round(g.paid / g.due * 100) : null, moy: g.moyN ? Math.round(g.moyS / g.moyN * 100) / 100 : null, fail: g.fail, moyN: g.moyN, late: g.late, A: g.A }));
+  const bad = P.fil.filter(g => (g.taux != null && g.taux < 80) || (g.moy != null && g.moy < R.seuil)).sort((a, b) => ((a.taux == null ? 100 : a.taux) + (a.moy == null ? 20 : a.moy) * 5) - ((b.taux == null ? 100 : b.taux) + (b.moy == null ? 20 : b.moy) * 5));
+  P.worst = bad[0] || null; P.taux = P.dueNow ? Math.round(P.paidDue / P.dueNow * 100) : null; P.seuil = R.seuil;
+  P.vac = ecoVac(D, today.slice(0, 7)); P.vac.forEach(v => { P.vacDue += v.amt; P.vacW += v.hw; P.vacOpen += v.open; });
+  return P; }
+// Montant lisible : 1 250 000 FCFA.
+function ecoFcfa(n) { return String(Math.round(Number(n) || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' FCFA'; }
+// Texte du rapport du lundi (WhatsApp : *gras* et pictogrammes ; plain = SMS sans pictogrammes).
+function ecoLundiTxt(P, schoolName, o) { o = o || {}; const EN = o.lang === 'EN', pl = !!o.plain, ic = x => pl ? '' : x + ' ', b = x => pl ? x : '*' + x + '*', m = ecoFcfa, d = s => String(s).split('-').reverse().join('/'), L = [];
+  const n1 = x => String(x).replace('.', EN ? '.' : ',');
+  L.push(b((EN ? 'Monday report' : 'Rapport du lundi') + ' — ' + schoolName)); L.push((EN ? 'Week from ' : 'Semaine du ') + d(P.from) + (EN ? ' to ' : ' au ') + d(P.today)); L.push('');
+  L.push(ic('💰') + b(EN ? 'Money' : 'Argent'));
+  L.push('• ' + (EN ? 'Collected this week: ' : 'Encaissé cette semaine : ') + m(P.got7)); L.push('• ' + (EN ? 'Collected since the start of the year: ' : 'Encaissé depuis la rentrée : ') + m(P.gotAll));
+  if (P.feesOn) L.push('• ' + (EN ? 'Still due (whole year): ' : 'Reste dû (toute l’année) : ') + m(P.rest) + (P.lateN ? (EN ? ', of which ' + m(P.lateAmt) + ' overdue (' + P.lateN + ' students)' : ', dont ' + m(P.lateAmt) + ' déjà en retard (' + P.lateN + ' étudiant' + (P.lateN > 1 ? 's' : '') + ')') : (EN ? ', nothing overdue' : ', aucun retard')));
+  else L.push('• ' + (EN ? 'Fees are not set up yet in the app.' : 'Les frais de scolarité ne sont pas encore saisis dans l’application.'));
+  if (P.decl) L.push('• ' + (EN ? P.decl + ' Mobile Money payment(s) declared, to check by accounts.' : P.decl + ' paiement(s) Mobile Money déclaré(s), à vérifier par la comptabilité.'));
+  L.push(''); L.push(ic('📞') + b(EN ? 'To call (unpaid for more than 60 days)' : 'À relancer (impayés de plus de 60 jours)'));
+  if (!P.relance.length) L.push('• ' + (EN ? 'Nobody: no fee unpaid for more than 60 days.' : 'Personne : aucun impayé de plus de 60 jours.'));
+  P.relance.forEach((r, i) => L.push((i + 1) + '. ' + r.name + ' (' + r.clsName + ') : ' + m(r.amt) + ', ' + r.days + (EN ? ' days' : ' jours') + (r.tel ? ' — ' + r.tel : '')));
+  L.push(''); L.push(ic('⚠️') + b(EN ? 'Programme to watch' : 'Filière qui va mal'));
+  if (!P.worst) L.push('• ' + (EN ? 'None: every programme is above 80 % of fees due and the pass mark.' : 'Aucune : toutes les filières sont au-dessus de 80 % des frais échus et de la moyenne.'));
+  else { const w = P.worst, bits = []; if (w.taux != null) bits.push(EN ? w.taux + ' % of fees due collected' : w.taux + ' % des frais échus encaissés'); if (w.moy != null) bits.push((EN ? 'average ' : 'moyenne ') + n1(w.moy) + '/20' + (w.fail ? (EN ? ', ' + w.fail + ' below the pass mark' : ', ' + w.fail + ' sous la moyenne') : '')); L.push('• ' + w.name + ' : ' + bits.join(', ') + '.'); }
+  L.push(''); L.push(ic('🎓') + b(EN ? 'Attendance' : 'Absences'));
+  L.push('• ' + (EN ? P.abs7 + ' unexcused absence(s) and ' + P.ret7 + ' late arrival(s) this week.' : P.abs7 + ' absence(s) non justifiée(s) et ' + P.ret7 + ' retard(s) cette semaine.'));
+  if (P.decro.length) L.push('• ' + (EN ? P.decro.length + ' student(s) dropping out (3+ absences in 30 days): ' : P.decro.length + ' étudiant(s) en décrochage (3 absences ou plus en 30 jours) : ') + P.decro.slice(0, 5).map(x => x.name).join(', ') + '.');
+  L.push(''); L.push(ic('📅') + b(EN ? 'Expected cash (next 30 days)' : 'Trésorerie prévue (30 prochains jours)'));
+  L.push('• ' + (EN ? 'Expected fee income: ' : 'Rentrées attendues (tranches à échéance) : ') + m(P.tres30));
+  L.push('• ' + (EN ? 'Part-time teaching to pay this month: ' : 'Vacations du mois à payer : ') + m(P.vacDue) + (P.vacW ? (EN ? ' (+ ' + n1(P.vacW) + ' h to validate)' : ' (+ ' + n1(P.vacW) + ' h à valider)') : ''));
+  L.push(''); L.push(EN ? 'Sent by Campus MLF' : 'Envoyé par Campus MLF'); return L.join('\n'); }
 const ecoParse = x => { try { return x ? JSON.parse(x) : null; } catch (e) { return null; } };
 async function teacherOf(env, code) {
   code = String(code || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); if (code.length < 6) return null;
@@ -505,10 +578,10 @@ function kidsOf(P) { return (P.par.kids || []).map(i => (P.priv.ins || []).find(
   .map(ins => Object.assign({ iid: String(ins.id), name: ins.insName, mat: ins.mat || '', cls: ins.cls }, stuRep({ pub: P.pub, priv: P.priv, ins }))); }
 // Rôles des membres de l'administration : dir = tout ; les autres ne modifient que leur domaine.
 const ECO_ROLES = {
-  scol: { ops: ['ann', 'delAnn', 'note', 'pubNotes', 'pres'], pub: ['edt', 'clsN'], priv: ['ins', 'par'], hide: [] },
-  dept: { ops: ['ann', 'delAnn', 'doc', 'delDoc', 'note', 'pubNotes', 'pond', 'sec', 'delSec', 'item', 'delItem', 'itemSet', 'pres', 'dev', 'delDev', 'qcm', 'delQcm', 'devNote'], pub: ['clsN'], priv: [], hide: ['frais', 'decl'], dep: ['edt', 'mat'] },
-  compta: { ops: ['fraisConf', 'pay', 'delPay', 'declOk', 'declKo'], pub: ['momo'], priv: [], hide: ['notes', 'nhist', 'pres', 'dev', 'qcm', 'dnote'] },
-  surv: { ops: ['ann', 'delAnn', 'pres'], pub: [], priv: [], hide: ['notes', 'nhist', 'frais', 'dev', 'qcm', 'dnote', 'decl'] } };
+  scol: { ops: ['ann', 'delAnn', 'note', 'pubNotes', 'pres'], pub: ['edt', 'clsN'], priv: ['ins', 'par'], hide: ['salles', 'pilot', 'pointe'] },
+  dept: { ops: ['ann', 'delAnn', 'doc', 'delDoc', 'note', 'pubNotes', 'pond', 'sec', 'delSec', 'item', 'delItem', 'itemSet', 'pres', 'dev', 'delDev', 'qcm', 'delQcm', 'devNote'], pub: ['clsN'], priv: [], hide: ['frais', 'decl', 'salles', 'pilot', 'pointe'], dep: ['edt', 'mat'] },
+  compta: { ops: ['fraisConf', 'pay', 'delPay', 'declOk', 'declKo', 'pointeVal', 'pointeDel', 'pointeAdd'], pub: ['momo'], priv: [], hide: ['notes', 'nhist', 'pres', 'dev', 'qcm', 'dnote', 'salles', 'pilot'] },
+  surv: { ops: ['ann', 'delAnn', 'pres'], pub: [], priv: [], hide: ['notes', 'nhist', 'frais', 'dev', 'qcm', 'dnote', 'decl', 'salles', 'pilot', 'pointe'] } };
 function deptEns(pub, m) { const dep = String(m.dep || ''); return { name: m.name, cours: Object.keys(pub.mat || {}).filter(c => dep && c.indexOf(dep + '|') === 0).flatMap(c => (pub.mat[c] || []).map(x => c + '#' + x[0])) }; }
 // Session (jeton) -> identifiants d'origine. Un nouveau code ou une suspension rend la session caduque.
 async function credOf(env, tok) {
@@ -587,14 +660,38 @@ async function releveIssue(req, env, h) {
   await env.DB.prepare('INSERT INTO releves (code, k, snap, ts) VALUES (?, ?, ?, ?)').bind(code, k, snap, Date.now()).run();
   return json({ vcode: code }, 200, h);
 }
-const VERIF_HTML = (body) => `<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Vérifier un relevé · Campus MLF</title>
+// Reçu de paiement : code de vérification lié à un instantané (étudiant, montant, date, mode, total payé, reste).
+async function recuIssue(req, env, h) {
+  let b; try { b = await req.json(); } catch (e) { return json({ error: 'bad_request' }, 400, h); }
+  const c = String(await credOf(env, b.code) || '').split('|'); let sid = null, pub = null, priv = null, ins = null;
+  if (c[0] === 'etu') { const S = await stuOf(env, c[1], c[2], c[3]); if (S) { sid = c[1]; pub = S.pub; priv = S.priv; ins = S.ins; } }
+  else if (c[0] === 'par') { const P = await parOf(env, c[1]); if (P && (P.par.kids || []).some(i => String(i) === String(b.ins))) { sid = P.row.id; pub = P.pub; priv = P.priv; ins = (priv.ins || []).find(x => String(x.id) === String(b.ins)); } }
+  else if (c[0] === 'staff') { const d = await delegue(env, c[1]); let id = d && String(d.cls).indexOf('ecole:') === 0 ? d.cls.slice(6) : null;
+    if (!id) { const T = await teacherOf(env, c[1]); if (T && T.adm && ['dir', 'compta', 'scol'].includes(T.adm.role || 'dir')) id = T.row.id; }
+    if (id) { const r = await env.DB.prepare('SELECT pub, priv FROM ecole WHERE id = ?').bind(id).first(); pub = r && ecoParse(r.pub) || {}; priv = r && ecoParse(r.priv) || {}; ins = (priv.ins || []).find(x => String(x.id) === String(b.ins)); sid = id; } }
+  if (!ins) return json({ error: 'bad_session' }, 403, h);
+  const p = (((priv.frais || {}).pay || {})[String(ins.id)] || []).find(x => String(x.id) === String(b.pay) && !x.del); if (!p) return json({ error: 'no_pay' }, 404, h);
+  if ((await bump(env, 'rec:' + sid)) > 2000) return json({ error: 'busy' }, 429, h);
+  const f = ecoFees(ecoDfor(pub, priv), ins, ecoToday()), sc = SCHOOLS.find(x => x[0] === sid) || [sid, sid];
+  const snap = JSON.stringify({ t: 'recu', ecole: sc[1], nom: ins.insName, mat: ins.mat || '', cls: (pub.clsN || {})[ins.cls] || String(ins.cls).replace('|', ' · '), no: String(p.id), amt: p.amt, date: p.date, mode: p.mode, ref: p.ref || '', paid: f.paid, rest: f.rest });
+  const k = sid + '|recu|' + ins.id + '|' + p.id, old = await env.DB.prepare('SELECT code, snap FROM releves WHERE k = ? ORDER BY ts DESC LIMIT 1').bind(k).first();
+  if (old && old.snap === snap) return json({ vcode: old.code }, 200, h);
+  const code = (newCode() + newCode()).slice(0, 10).replace(/^(.{5})/, '$1-');
+  await env.DB.prepare('INSERT INTO releves (code, k, snap, ts) VALUES (?, ?, ?, ?)').bind(code, k, snap, Date.now()).run();
+  return json({ vcode: code }, 200, h);
+}
+const VERIF_HTML = (body) => `<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Vérifier un document · Campus MLF</title>
 <style>body{font-family:system-ui,sans-serif;max-width:560px;margin:0 auto;padding:20px;color:#16201B}h1{font-size:22px}input{font-size:18px;padding:10px;width:100%;box-sizing:border-box;text-transform:uppercase;border:1px solid #C9D2CC;border-radius:10px}button{margin-top:10px;font-size:16px;padding:12px 18px;border:0;border-radius:10px;background:#0F6B4F;color:#fff}table{border-collapse:collapse;width:100%;font-size:14px;margin-top:8px}td,th{border-bottom:1px solid #DDE3DE;padding:6px;text-align:left}.ok{background:#E3F1EA;color:#0B5A41;padding:10px;border-radius:10px}.ko{background:#FDEEEA;color:#A3361F;padding:10px;border-radius:10px}</style>
-<h1>Vérifier un relevé de notes</h1><form method="get"><label>Code de vérification imprimé sur le relevé<br><input name="c" autocomplete="off" required></label><button>Vérifier</button></form>${body}</html>`;
+<h1>Vérifier un relevé ou un reçu</h1><form method="get"><label>Code de vérification imprimé sur le document<br><input name="c" autocomplete="off" required></label><button>Vérifier</button></form>${body}</html>`;
 const esc = x => String(x == null ? '—' : x).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 async function verif(url, env) {
   const c = String(url.searchParams.get('c') || '').toUpperCase().replace(/[^A-Z0-9-]/g, '').slice(0, 20); let body = '';
   if (c) { const ip = '?'; const r = await env.DB.prepare('SELECT snap, ts FROM releves WHERE code = ?').bind(c).first();
     if (!r) body = '<p class="ko">Aucun relevé ne correspond à ce code. Le document est peut-être faux, ou le code est mal recopié.</p>';
+    else if ((ecoParse(r.snap) || {}).t === 'recu') { const S = ecoParse(r.snap), MO = { esp: 'Espèces', mtn: 'MTN Mobile Money', om: 'Orange Money', bq: 'Banque', autre: 'Autre' }, dd = x => String(x || '').split('-').reverse().join('/');
+      body = '<p class="ok">Reçu authentique, émis le ' + new Date(r.ts).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }) + '. Comparez les informations ci-dessous avec le reçu présenté.</p>'
+        + '<p><b>' + esc(S.ecole) + '</b><br>Reçu n° ' + esc(S.no) + '<br>' + esc(S.nom) + (S.mat ? ' · N° ' + esc(S.mat) : '') + '<br>Classe : ' + esc(S.cls) + '</p>'
+        + '<table><tr><th>Montant</th><td><b>' + esc(ecoFcfa(S.amt)) + '</b></td></tr><tr><th>Date</th><td>' + esc(dd(S.date)) + '</td></tr><tr><th>Mode</th><td>' + esc(MO[S.mode] || S.mode) + (S.ref ? ' · ' + esc(S.ref) : '') + '</td></tr><tr><th>Total payé à l’émission</th><td>' + esc(ecoFcfa(S.paid)) + '</td></tr><tr><th>Reste à payer à l’émission</th><td>' + esc(ecoFcfa(S.rest)) + '</td></tr></table>'; }
     else { const S = ecoParse(r.snap) || {}, D = { adm: 'Admis(e)', dettes: 'Admis(e) avec dettes', ajourne: 'Ajourné(e)' }, ST = { V: 'Validé', C: 'Compensé', NV: 'Non validé' };
       body = '<p class="ok">Relevé authentique, émis le ' + new Date(r.ts).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }) + '. Comparez les informations ci-dessous avec le document présenté.</p>'
         + '<p><b>' + esc(S.ecole) + '</b><br>' + esc(S.nom) + (S.mat ? ' · N° ' + esc(S.mat) : '') + '<br>Classe : ' + esc(S.cls) + '<br>Période : ' + (S.sem ? 'Semestre ' + S.sem : 'Année complète') + '</p>'
@@ -656,9 +753,9 @@ async function ecolePost(req, env, h) {
     const scT = SCHOOLS.find(x => x[0] === T.row.id) || [T.row.id, T.row.id], e = T.ens;
     if (Array.isArray(b.ops)) {
       if ((await bump(env, 'eco:' + e.code)) > 600) return json({ error: 'busy' }, 429, h);
-      const D = Object.assign({}, T.pub, { ins: T.priv.ins || [], notes: T.priv.notes || {}, npub: T.priv.npub || {}, nhist: T.priv.nhist || {}, ens: T.priv.ens || [], pres: T.priv.pres || {}, dev: T.priv.dev || {}, qcm: T.priv.qcm || {}, dnote: T.priv.dnote || {}, par: T.priv.par || [], alert: T.priv.alert || {} }); let n = 0, AL = [];
+      const D = Object.assign({}, T.pub, { ins: T.priv.ins || [], notes: T.priv.notes || {}, npub: T.priv.npub || {}, nhist: T.priv.nhist || {}, ens: T.priv.ens || [], pres: T.priv.pres || {}, dev: T.priv.dev || {}, qcm: T.priv.qcm || {}, dnote: T.priv.dnote || {}, par: T.priv.par || [], alert: T.priv.alert || {}, salles: T.priv.salles || [], pointe: T.priv.pointe || [] }); let n = 0, AL = [];
       b.ops.slice(0, 100).filter(o => !(Array.isArray(o) && o[0] === 'item' && o[3] && o[3].data)).forEach(o => { if (ecoApply(D, o, e)) { n++; AL = AL.concat(ecoAlerts(D, o, scT[1])); } });
-      const pub = Object.assign({}, T.pub, { ann: D.ann, docs: D.docs, crs: D.crs, pond: D.pond }), priv = Object.assign({}, T.priv, { notes: D.notes, npub: D.npub, nhist: D.nhist, pres: D.pres, dev: D.dev, qcm: D.qcm, dnote: D.dnote });
+      const pub = Object.assign({}, T.pub, { ann: D.ann, docs: D.docs, crs: D.crs, pond: D.pond }), priv = Object.assign({}, T.priv, { notes: D.notes, npub: D.npub, nhist: D.nhist, pres: D.pres, dev: D.dev, qcm: D.qcm, dnote: D.dnote, pointe: D.pointe });
       await env.DB.prepare('UPDATE ecole SET pub = ?, priv = ?, ts = ? WHERE id = ?').bind(JSON.stringify(pub), JSON.stringify(priv), Date.now(), T.row.id).run();
       await queueAlerts(env, T.row.id, AL);
       return json({ ok: true, applied: n }, 200, h);
@@ -668,17 +765,17 @@ async function ecolePost(req, env, h) {
     const npub = {}, nhist = {}, pres = {}; (e.cours || []).forEach(k => { if ((T.priv.npub || {})[k]) npub[k] = T.priv.npub[k]; if ((T.priv.nhist || {})[k]) nhist[k] = T.priv.nhist[k]; });
     Object.keys(T.priv.pres || {}).forEach(k => { const p = k.split('#'); if ((e.cours || []).includes(p[0] + '#' + p[2])) pres[k] = T.priv.pres[k]; });
     const dev = {}, qcm = {}, dnote = {}, RC = await schoolRecs(env, T.row.id), rendu = {}, qrep = {}; (e.cours || []).forEach(k => { if ((T.priv.dev || {})[k]) { dev[k] = T.priv.dev[k]; dev[k].forEach(x => { if ((T.priv.dnote || {})[x.id]) dnote[x.id] = T.priv.dnote[x.id]; if (RC.rendu[x.id]) rendu[x.id] = RC.rendu[x.id]; }); } if ((T.priv.qcm || {})[k]) { qcm[k] = T.priv.qcm[k]; qcm[k].forEach(x => { if (RC.qrep[x.id]) qrep[x.id] = RC.qrep[x.id]; }); } });
-    return json({ id: T.row.id, name: scT[1], role: 'ens', ens: { id: e.id, name: e.name, cours: e.cours || [] }, pub: T.pub, priv: { ins: (T.priv.ins || []).filter(x => x.st === 'ok' && (mineCls(x.cls) || (x.extra || []).some(k => (e.cours || []).includes(k)))).map(x => ({ id: x.id, insName: x.insName, cls: x.cls, st: x.st, extra: (x.extra || []).filter(k => (e.cours || []).includes(k)) })), notes, npub, nhist, pres, dev, qcm, dnote, rendu, qrep } }, 200, h);
+    return json({ id: T.row.id, name: scT[1], role: 'ens', ens: { id: e.id, name: e.name, cours: e.cours || [] }, pub: T.pub, priv: { ins: (T.priv.ins || []).filter(x => x.st === 'ok' && (mineCls(x.cls) || (x.extra || []).some(k => (e.cours || []).includes(k)))).map(x => ({ id: x.id, insName: x.insName, cls: x.cls, st: x.st, extra: (x.extra || []).filter(k => (e.cours || []).includes(k)) })), notes, npub, nhist, pres, dev, qcm, dnote, rendu, qrep, pointe: (T.priv.pointe || []).filter(x => x.eid === e.id).slice(0, 300) } }, 200, h);
   }
   // Annonces, documents, cours, pondérations et notes passent par des opérations (comme pour les enseignants),
   // pour ne jamais écraser ce qu'un enseignant vient d'enregistrer.
   if (Array.isArray(b.ops)) {
     if ((await bump(env, 'eco:' + d.code)) > 600) return json({ error: 'busy' }, 429, h);
     const r0 = await env.DB.prepare('SELECT pub, priv FROM ecole WHERE id = ?').bind(sc[0]).first(), P0 = r0 && ecoParse(r0.pub) || {}, Q0 = r0 && ecoParse(r0.priv) || {};
-    const D = Object.assign({}, P0, { ins: Q0.ins || [], notes: Q0.notes || {}, npub: Q0.npub || {}, nhist: Q0.nhist || {}, pres: Q0.pres || {}, frais: Q0.frais || {}, dev: Q0.dev || {}, qcm: Q0.qcm || {}, dnote: Q0.dnote || {}, decl: Q0.decl || [], par: Q0.par || [], alert: Q0.alert || {} }); let n = 0, AL = [];
+    const D = Object.assign({}, P0, { ins: Q0.ins || [], notes: Q0.notes || {}, npub: Q0.npub || {}, nhist: Q0.nhist || {}, pres: Q0.pres || {}, frais: Q0.frais || {}, dev: Q0.dev || {}, qcm: Q0.qcm || {}, dnote: Q0.dnote || {}, decl: Q0.decl || [], par: Q0.par || [], alert: Q0.alert || {}, ens: Q0.ens || [], pointe: Q0.pointe || [], salles: Q0.salles || [], pilot: Q0.pilot || {} }); let n = 0, AL = [];
     const who = mrole === 'dept' ? deptEns(P0, T0.adm) : null;
     b.ops.slice(0, 100).filter(o => Array.isArray(o) && !(o[0] === 'item' && o[3] && o[3].data) && (!RL || RL.ops.includes(o[0]))).forEach(o => { if (ecoApply(D, o, who, member)) { n++; AL = AL.concat(ecoAlerts(D, o, sc[1])); } });
-    const pub = Object.assign({}, P0, { ann: D.ann, docs: D.docs, crs: D.crs, pond: D.pond }), priv = Object.assign({}, Q0, { notes: D.notes, npub: D.npub, nhist: D.nhist, pres: D.pres, frais: D.frais, dev: D.dev, qcm: D.qcm, dnote: D.dnote, decl: D.decl });
+    const pub = Object.assign({}, P0, { ann: D.ann, docs: D.docs, crs: D.crs, pond: D.pond }), priv = Object.assign({}, Q0, { notes: D.notes, npub: D.npub, nhist: D.nhist, pres: D.pres, frais: D.frais, dev: D.dev, qcm: D.qcm, dnote: D.dnote, decl: D.decl, pointe: D.pointe, pilot: D.pilot });
     await env.DB.prepare('INSERT INTO ecole (id, pub, priv, ts) VALUES (?, ?, ?, ?) ON CONFLICT (id) DO UPDATE SET pub = excluded.pub, priv = excluded.priv, ts = excluded.ts').bind(sc[0], JSON.stringify(pub), JSON.stringify(priv), Date.now()).run();
     await queueAlerts(env, sc[0], AL);
     return json({ ok: true, applied: n }, 200, h);
@@ -687,7 +784,7 @@ async function ecolePost(req, env, h) {
     const r0 = await env.DB.prepare('SELECT pub, priv FROM ecole WHERE id = ?').bind(sc[0]).first(), P0 = r0 && ecoParse(r0.pub), Q0 = r0 && ecoParse(r0.priv);
     const keep = (x, old, keys) => { x = Object.assign({}, x || {}); if (old) keys.forEach(k => { if (old[k] !== undefined) x[k] = old[k]; }); return x; };
     let pub, priv;
-    if (!RL) { pub = JSON.stringify(keep(b.pub, P0, ['ann', 'docs', 'crs', 'pond'])); priv = JSON.stringify(keep(b.priv, Q0, ['notes', 'npub', 'nhist', 'pres', 'frais', 'dev', 'qcm', 'dnote', 'decl'])); }
+    if (!RL) { pub = JSON.stringify(keep(b.pub, P0, ['ann', 'docs', 'crs', 'pond'])); priv = JSON.stringify(keep(b.priv, Q0, ['notes', 'npub', 'nhist', 'pres', 'frais', 'dev', 'qcm', 'dnote', 'decl', 'pointe'])); }
     else { // rôle limité : seules ses rubriques sont prises, le reste est conservé tel quel
       const nP = Object.assign({}, P0 || {}), nQ = Object.assign({}, Q0 || {}), bp = b.pub || {}, bq = b.priv || {};
       RL.pub.forEach(k => { if (bp[k] !== undefined) nP[k] = bp[k]; }); RL.priv.forEach(k => { if (bq[k] !== undefined) nQ[k] = bq[k]; });
@@ -774,7 +871,17 @@ $('rst').onclick=async()=>{const d=await api({action:'reset',phone:$('rp').value
 $('add').onclick=async()=>{const d=await api({action:'create',cls:$('cls').value,name:$('nm').value});if(d.code){say('Code créé : '+d.code+' (à envoyer au délégué en privé).');load();}else say(d.error==='bad_key'?'Clé incorrecte.':'Erreur : '+d.error);};
 </script></body></html>`;
 
+// Rapport du lundi programmé (déclencheur Cron Cloudflare, ex. « 0 6 * * 1 » = lundi 7 h au Cameroun) : mis en file d'attente des alertes.
+async function lundiCron(env) {
+  if (!env.DB) { const k = Object.keys(env).find(x => env[x] && typeof env[x].prepare === 'function' && typeof env[x].batch === 'function'); if (k) env = Object.assign({}, env, { DB: env[k] }); }
+  if (!env.DB) return; await init(env); const r = await env.DB.prepare('SELECT id, pub, priv FROM ecole').all(), today = ecoToday();
+  for (const row of r.results || []) { const pub = ecoParse(row.pub) || {}, priv = ecoParse(row.priv) || {}, PL = priv.pilot || {}; if (!PL.on || String(PL.tel || '').replace(/\D/g, '').length < 8) continue;
+    const sc = SCHOOLS.find(x => x[0] === row.id) || [row.id, row.id], D = Object.assign({}, pub, priv), cn = c => (pub.clsN || {})[c] || String(c).replace('|', ' · ');
+    const P = ecoPilot(D, today, { clsName: cn, filName: (fk, c) => cn(c).split(' · ')[0], matsOf: c => (pub.mat || {})[c] || [] });
+    await queueAlerts(env, row.id, [{ tel: String(PL.tel).replace(/[^0-9+]/g, ''), txt: ecoLundiTxt(P, sc[1], { lang: 'FR' }) }]);
+    priv.pilot = Object.assign({}, PL, { last: Date.now(), lastBy: 'Envoi programmé du lundi' }); await env.DB.prepare('UPDATE ecole SET priv = ? WHERE id = ?').bind(JSON.stringify(priv), row.id).run(); } }
 export default {
+  async scheduled(ev, env, ctx) { ctx.waitUntil(lundiCron(env)); },
   async fetch(req, env) {
     const url = new URL(req.url);
     const h = cors(req, env);
@@ -783,7 +890,7 @@ export default {
       if (!env.DB) { const k = Object.keys(env).find(x => env[x] && typeof env[x].prepare === 'function' && typeof env[x].batch === 'function'); if (k) env = Object.assign({}, env, { DB: env[k] }); }
       if (!env.DB) return json({ error: 'no_db', bindings: Object.keys(env).filter(x => !/KEY/.test(x)) }, 500, h);
       await init(env);
-      const api = ['/ask', '/ann', '/me', '/ecole', '/ecole/moi', '/ecole/acces', '/ecole/releve', '/ecole/fichier', '/ecole/etu', '/ecole/forum', '/ecole/decl'].includes(url.pathname) || url.pathname.startsWith('/auth/');
+      const api = ['/ask', '/ann', '/me', '/ecole', '/ecole/moi', '/ecole/acces', '/ecole/releve', '/ecole/fichier', '/ecole/etu', '/ecole/forum', '/ecole/decl', '/ecole/recu'].includes(url.pathname) || url.pathname.startsWith('/auth/');
       if (api && req.method === 'POST' && h['Access-Control-Allow-Origin'] === 'null') return json({ error: 'origin' }, 403, h);
       if (url.pathname === '/ask' && req.method === 'POST') return await ask(req, env, h);
       if (url.pathname === '/ann' && req.method === 'GET') return await annGet(url, env, h);
@@ -792,6 +899,7 @@ export default {
       if (url.pathname === '/ecole' && req.method === 'GET') return await ecoleGet(url, env, h);
       if (url.pathname === '/ecole' && req.method === 'POST') return await ecolePost(req, env, h);
       if (url.pathname === '/ecole/releve' && req.method === 'POST') return await releveIssue(req, env, h);
+      if (url.pathname === '/ecole/recu' && req.method === 'POST') return await recuIssue(req, env, h);
       if (url.pathname === '/verif' && req.method === 'GET') return await verif(url, env);
       if (url.pathname === '/ecole/acces' && req.method === 'POST') return await ecoleAcces(req, env, h);
       if (url.pathname === '/ecole/moi' && req.method === 'POST') return await ecoleMoi(req, env, h);

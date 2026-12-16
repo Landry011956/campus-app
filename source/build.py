@@ -31,7 +31,7 @@ SPDF='/tmp/sujets-pdf'
 shutil.rmtree(SPDF,ignore_errors=True); os.makedirs(SPDF)
 SUJ=[]
 assert 'const SUJETS = [];' in logic
-shutil.copy('/tmp/mj/node_modules/preact/dist/preact.min.umd.js', OUT+'/preact.min.js')
+shutil.copy('/tmp/mj/node_modules/preact/dist/preact.min.umd.js', OUT+'/preact.min.js'); shutil.copy(os.path.dirname(os.path.abspath(__file__))+'/qr.js', OUT+'/qr.js')
 KX='/tmp/mj/node_modules/katex/dist'
 os.makedirs(OUT+'/katex/fonts')
 for f in ['katex.min.css','katex.min.js','contrib/auto-render.min.js']: shutil.copy(KX+'/'+f, OUT+'/katex/'+os.path.basename(f))
@@ -69,23 +69,23 @@ window.DCLogic=class extends P.Component{render(){if(!TPL)TPL=document.getElemen
 open(OUT+'/runtime.js','w',encoding='utf-8').write(runtime)
 open(OUT+'/app.js','w',encoding='utf-8').write(logic)
 boot=r"""(function(){
-var KEY='campus-test-v1', KEEP=['lang','pid','level','tasks','dl','marks','ann','fcReview','aiLeft','aiDone','autoDone','mi','grp','sgrp','parc','chat','aiMax','delegCode','delegCls','delegLabel','delegName','eco','ecoAuth','ecoCode','ecoLive','ecoPrev','ecoRole','ecoEnsId','ecoStuCode','ecoStuSchool','ecoStuLocal','ecoStuMat','ecoMember','ecoPw','espRole','secteur'];
+var KEY='campus-test-v1', KEEP=['lang','pid','level','tasks','dl','marks','ann','fcReview','aiLeft','aiDone','autoDone','mi','grp','sgrp','parc','chat','aiMax','delegCode','delegCls','delegLabel','delegName','eco','ecoAuth','ecoCode','ecoLive','ecoPrev','ecoRole','ecoEnsId','ecoStuCode','ecoStuSchool','ecoStuLocal','ecoStuMat','ecoMember','ecoPw','espRole','secteur','ecoMRole','ecoDep','ecoParCode','ecoParSchool','ecoParLocal','ecoParKid','crsRub','ptPend'], LOC=['ecoRemote','ecoMine','ecoMineS','ecoMineX','ecoWork','ecoWorkAt','ecoParKids','ecoOutbox','ecoSyncAt'];
 var dm=Component.prototype.componentDidMount, du=Component.prototype.componentDidUpdate;
 var AK='campus-auth', API=window.CAMPUS_API||'', lastSync='', syncT=null; window.CAMPUS_KEEP=KEEP;
 function syncNow(c,body){fetch(API+'/auth/save',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}).then(function(r){if(r.status===401){c.setState({authTok:'',authName:'',authPhone:'',authMode:'login',screen:'account',wasStarted:true});}}).catch(function(){lastSync='';});}
 Component.prototype.componentDidMount=function(){
- try{var sv=JSON.parse(localStorage.getItem(KEY)||'null');if(sv){var st={};KEEP.forEach(function(k){if(sv[k]!==undefined)st[k]=sv[k];});if(sv.day!==new Date().toDateString()){st.aiLeft=window.CAMPUS_AI_MAX||5;st.aiDone=false;}st.aiBusy=false;if(sv.started)st.screen='home';st.wasStarted=!!sv.started;this.setState(st);}var au=JSON.parse(localStorage.getItem(AK)||'{}');if(au.tok)this.setState({authTok:au.tok,authName:au.name||'',authPhone:au.phone||''});else if(API){var c0=this,was=!!(sv&&sv.started);if(was)this.setState({screen:'account',authMode:'signup'});fetch(API+'/auth/me',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'}).then(function(r){if(r.status===404)off();}).catch(off);function off(){c0.setState(function(S){return {authOff:true,screen:S.screen==='account'?(was?'home':'intro'):S.screen};});}}}catch(e){}
+ try{var sv=JSON.parse(localStorage.getItem(KEY)||'null');if(sv){var st={};KEEP.concat(LOC).forEach(function(k){if(sv[k]!==undefined)st[k]=sv[k];});if(sv.day!==new Date().toDateString()){st.aiLeft=window.CAMPUS_AI_MAX||5;st.aiDone=false;}st.aiBusy=false;if(sv.started)st.screen='home';st.wasStarted=!!sv.started;this.setState(st);}var au=JSON.parse(localStorage.getItem(AK)||'{}');if(au.tok)this.setState({authTok:au.tok,authName:au.name||'',authPhone:au.phone||''});else if(API){var c0=this,was=!!(sv&&sv.started);if(was)this.setState({screen:'account',authMode:'signup'});fetch(API+'/auth/me',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'}).then(function(r){if(r.status===404)off();}).catch(off);function off(){c0.setState(function(S){return {authOff:true,screen:S.screen==='account'?(was?'home':'intro'):S.screen};});}}}catch(e){}
  if(dm)dm.call(this);
 };
 Component.prototype.componentDidUpdate=function(){
- try{if(this.__scr!==this.state.screen){this.__scr=this.state.screen;var mm=document.querySelector('.app-main');if(mm)mm.scrollTop=0;}}catch(e){}
- try{window.__app=this;var sc=this.state.screen,S=window.__stk||(window.__stk=[]);if(this.__hs!==sc){this.__hs=sc;if(window.__popping){window.__popping=false;}else if(!S.length){S.push(sc);history.replaceState({n:0,scr:sc},'');}else if(['intro','onboarding','account','secteur'].indexOf(sc)>=0){S[S.length-1]=sc;history.replaceState({n:S.length-1,scr:sc},'');}else if(S.length>1&&S[S.length-2]===sc){S.pop();window.__skipPop=true;history.back();}else if(sc==='home'){var k=S.length-1;if(k>0){S.length=1;S[0]='home';window.__skipPop=true;history.go(-k);}else{S[0]='home';history.replaceState({n:0,scr:'home'},'');}}else{S.push(sc);history.pushState({n:S.length-1,scr:sc},'');}}}catch(e){}
- try{var o={day:new Date().toDateString(),started:(this.state.screen!=='onboarding'&&this.state.screen!=='intro'&&this.state.screen!=='secteur'&&this.state.screen!=='account')||!!(JSON.parse(localStorage.getItem(KEY)||'{}').started)};KEEP.forEach(function(k){o[k]=this.state[k];},this);localStorage.setItem(KEY,JSON.stringify(o));}catch(e){}
+ try{var nk=this.navKey?this.navKey():this.state.screen;if(this.__scr!==nk){this.__scr=nk;var mm=document.querySelector('.app-main');if(mm)mm.scrollTop=0;}}catch(e){}
+ try{window.__app=this;var sc=this.navKey?this.navKey():this.state.screen,S=window.__stk||(window.__stk=[]);if(this.__hs!==sc){this.__hs=sc;if(window.__popping){window.__popping=false;}else if(!S.length){S.push(sc);history.replaceState({n:0,scr:sc},'');}else if(['intro','onboarding','account','secteur'].indexOf(sc)>=0){S[S.length-1]=sc;history.replaceState({n:S.length-1,scr:sc},'');}else if(S.length>1&&S[S.length-2]===sc){S.pop();window.__skipPop=true;history.back();}else if(sc==='home'||(S.length>1&&sc===S[0])){var k=S.length-1;if(k>0){S.length=1;S[0]=sc;window.__skipPop=true;history.go(-k);}else{S[0]=sc;history.replaceState({n:0,scr:sc},'');}}else{S.push(sc);history.pushState({n:S.length-1,scr:sc},'');}}}catch(e){}
+ try{var o={day:new Date().toDateString(),started:(this.state.screen!=='onboarding'&&this.state.screen!=='intro'&&this.state.screen!=='secteur'&&this.state.screen!=='account')||!!(JSON.parse(localStorage.getItem(KEY)||'{}').started)};KEEP.concat(LOC).forEach(function(k){o[k]=this.state[k];},this);try{localStorage.setItem(KEY,JSON.stringify(o));}catch(e2){LOC.forEach(function(k){delete o[k];});localStorage.setItem(KEY,JSON.stringify(o));}}catch(e){}
  try{var S=this.state;localStorage.setItem(AK,JSON.stringify({tok:S.authTok||'',name:S.authName||'',phone:S.authPhone||''}));if(API&&S.authTok&&['account','intro','onboarding'].indexOf(S.screen)<0){var d={};KEEP.forEach(function(k){if(S[k]!==undefined)d[k]=S[k];});if(d.chat)d.chat=d.chat.slice(-4);var js=JSON.stringify(d);if(js!==lastSync){lastSync=js;clearTimeout(syncT);var c=this,tok=S.authTok;syncT=setTimeout(function(){syncNow(c,{token:tok,data:d});},4000);}}}catch(e){}
  if(du)du.apply(this,arguments);
 };
 preact.render(preact.h(Component,{}),document.getElementById('app'));
-window.addEventListener('popstate',function(e){if(window.__skipPop){window.__skipPop=false;return;}var c=window.__app,S=window.__stk||(window.__stk=[]);if(!c)return;if(c.state.openDd){c.setState({openDd:null});try{history.pushState(e.state&&e.state.n!=null?{n:e.state.n+1,scr:c.state.screen}:{n:S.length-1,scr:c.state.screen},'');}catch(x){}return;}var n=e.state&&typeof e.state.n==='number'?e.state.n:0,sc=(e.state&&e.state.scr)||'home';S.length=n+1;S[n]=sc;if(sc!==c.state.screen){window.__popping=true;c.setState({screen:sc,openDd:null});}});
+window.addEventListener('popstate',function(e){if(window.__skipPop){window.__skipPop=false;return;}var c=window.__app,S=window.__stk||(window.__stk=[]);if(!c)return;if(c.state.openDd){c.setState({openDd:null});try{history.pushState(e.state&&e.state.n!=null?{n:e.state.n+1,scr:c.state.screen}:{n:S.length-1,scr:c.state.screen},'');}catch(x){}return;}var n=e.state&&typeof e.state.n==='number'?e.state.n:0,sc=(e.state&&e.state.scr)||'home';S.length=n+1;S[n]=sc;var cur=c.navKey?c.navKey():c.state.screen;if(sc!==cur){window.__popping=true;if(c.navTo)c.navTo(sc);else c.setState({screen:sc,openDd:null});}});
 function esc(x){return x.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
 function md(x){return esc(x).split('\n').map(function(l){l=l.replace(/^\s*#{1,4}\s+(.*)$/,'<strong>$1</strong>').replace(/^(\s*)[*-]\s+/,'$1• ');return l.replace(/\*\*([^*\n]+)\*\*/g,'<strong>$1</strong>');}).join('\n');}
 function tex(){if(!window.renderMathInElement)return;document.documentElement.classList.add('katex-on');var els=document.querySelectorAll('.ai-tex');for(var i=0;i<els.length;i++){var el=els[i],src=el.getAttribute('data-tex')||'';if(el.__src===src)continue;el.__src=src;el.innerHTML=md(src);try{renderMathInElement(el,{delimiters:[{left:'$$',right:'$$',display:true},{left:'\\[',right:'\\]',display:true},{left:'$',right:'$',display:false},{left:'\\(',right:'\\)',display:false}],throwOnError:false});}catch(e){}}}
@@ -93,8 +93,9 @@ function tex(){if(!window.renderMathInElement)return;document.documentElement.cl
 document.head.insertAdjacentHTML('beforeend','<style>'+KD_CSS+'</style>');
 var KDOC={};
 function kdoc(){var els=document.querySelectorAll('.k-doc');for(var i=0;i<els.length;i++){(function(el){var u=el.getAttribute('data-src')||'';var key=u+'#'+(el.getAttribute('data-part')||'');if(!u||el.__key===key)return;el.__key=key;el.__src=u;el.textContent='Chargement…';var go=function(t){if(el.__src!==u)return;var r=mdSplit(t),pt=el.getAttribute('data-part')||'sujet';el.innerHTML=mdHeader(r.meta,pt)+mdBody(pt==='corrige'?r.corrige:r.sujet)+mdFoot(r.meta,pt);if(window.renderMathInElement){try{renderMathInElement(el,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false});}catch(e){}}try{kdFit(el);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){kdFit(el);});}catch(e){}};if(KDOC[u]){go(KDOC[u]);return;}fetch(u).then(function(r){if(!r.ok)throw 0;return r.text();}).then(function(t){KDOC[u]=t;go(t);}).catch(function(){if(el.__src===u){el.__src='';el.textContent='Texte indisponible hors ligne. Télécharge le document ou consulte le scan.';}});})(els[i]);}}
-new MutationObserver(function(){tex();kdoc();}).observe(document.getElementById('app'),{subtree:true,childList:true,attributes:true,attributeFilter:['data-tex','data-src','data-part']});
-window.addEventListener('load',function(){tex();kdoc();});var kdT;window.addEventListener('resize',function(){clearTimeout(kdT);kdT=setTimeout(function(){var E=document.querySelectorAll('.k-doc');for(var i=0;i<E.length;i++)try{kdFit(E[i]);}catch(e){}},150);});tex();kdoc();
+function rawh(){var E=document.querySelectorAll('.imp-doc[data-html]');for(var i=0;i<E.length;i++){var h=E[i].getAttribute('data-html')||'';if(E[i].__h!==h){E[i].__h=h;E[i].innerHTML=h;}}}
+new MutationObserver(function(){tex();kdoc();rawh();}).observe(document.getElementById('app'),{subtree:true,childList:true,attributes:true,attributeFilter:['data-tex','data-src','data-part','data-html']});
+window.addEventListener('load',function(){tex();kdoc();rawh();});var kdT;window.addEventListener('resize',function(){clearTimeout(kdT);kdT=setTimeout(function(){var E=document.querySelectorAll('.k-doc');for(var i=0;i<E.length;i++)try{kdFit(E[i]);}catch(e){}},150);});tex();kdoc();
 if('serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js').catch(function(){});}
 })();
 """
@@ -118,8 +119,9 @@ index=f"""<!doctype html>
 <div id="app"></div>
 <template id="tpl">{body}</template>
 <link rel="stylesheet" href="./katex/katex.min.css">
-<style>.katex-on [data-hide="1"]{{display:none}}.ai-tex .katex-display,.k-doc .katex-display{{overflow-x:auto;overflow-y:hidden;margin:6px 0}}.ai-tex:empty{{display:none}}</style>
+<style>@media print{{.imp-doc{{border:none !important;padding:0 !important}}}}.katex-on [data-hide="1"]{{display:none}}.ai-tex .katex-display,.k-doc .katex-display{{overflow-x:auto;overflow-y:hidden;margin:6px 0}}.ai-tex:empty{{display:none}}</style>
 <script src="./config.js"></script>
+<script src="./qr.js"></script>
 <script src="./preact.min.js"></script>
 <script src="./runtime.js"></script>
 <script src="./app.js"></script>
@@ -158,7 +160,7 @@ if KT:
     aj=open(OUT+'/app.js',encoding='utf-8').read()
     assert 'const SUJETS = [];' in aj
     open(OUT+'/app.js','w',encoding='utf-8').write(aj.replace('const SUJETS = [];','const SUJETS = '+json.dumps(SUJ,ensure_ascii=False)+';',1))
-files=['./','./index.html','./config.js','./katex/katex.min.css','./katex/katex.min.js','./katex/auto-render.min.js','./preact.min.js','./runtime.js','./app.js','./boot.js','./manifest.webmanifest','./icon-192.png','./icon-512.png']+['./img/%s.svg'%n for n in BLOBS.values()]
+files=['./','./index.html','./config.js','./katex/katex.min.css','./katex/katex.min.js','./katex/auto-render.min.js','./preact.min.js','./qr.js','./runtime.js','./app.js','./boot.js','./manifest.webmanifest','./icon-192.png','./icon-512.png']+['./img/%s.svg'%n for n in BLOBS.values()]
 import hashlib
 _h=hashlib.sha1(b''.join(open(OUT+'/'+f,'rb').read() for f in ['index.html','app.js','runtime.js','boot.js','config.js']+['sujets/'+k+'.md' for k in KT] if os.path.exists(OUT+'/'+f))).hexdigest()[:10]
 sw="""const C='campus-'+%s;const F=%s;

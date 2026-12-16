@@ -95,6 +95,20 @@ function ecoApply(D, op, ens, who) {
     for (const q of qs) { const tx = String(q && q.q || '').trim().slice(0, 300), o = Array.isArray(q && q.o) ? q.o.map(z => String(z || '').trim().slice(0, 150)) : [], a = Math.round(Number(q && q.a));
       if (!tx || o.length < 2 || o.length > 6 || o.some(z => !z) || !(a >= 0 && a < o.length)) return false; out.push({ q: tx, o, a }); }
     (D.qcm[key] = D.qcm[key] || []).push({ id: x.id, title: ti, dur, from, to, qs: out, by, ts: Date.now() }); return true; }
+  // Pointage des enseignants par QR de salle (heure du serveur) : arrivée puis départ ; la direction valide les heures, corrige ou ajoute un oubli.
+  if (k === 'pointe') { if (!ens || ens.id == null) return false; const S = (D.salles || []).find(x => String(x.id) === String(op[1]) && !!x.tok && x.tok === String(op[2] || '')); if (!S) return false;
+    const now = Date.now(), day = ecoDay(now), P = D.pointe = D.pointe || [], open = P.find(x => x.eid === ens.id && x.date === day && !x.out && !x.del && !x.man);
+    if (op[3] === 'out') { if (!open) return false; open.out = now; open.sout = S.name; open.h = Math.min(8, Math.max(0, Math.round((now - open.in) / 9e5) / 4)); return true; }
+    if (open) return false; P.unshift({ id: now, eid: ens.id, ename: String(ens.name || '').slice(0, 80), salle: S.name, date: day, in: now }); D.pointe = P.slice(0, 3000); return true; }
+  if (k === 'pointeVal' || k === 'pointeDel') { if (ens) return false; const x = (D.pointe || []).find(y => y.id === op[1] && !y.del); if (!x) return false;
+    if (k === 'pointeDel') { x.del = { by: by || 'Administration', ts: Date.now() }; return true; }
+    const h = Math.round(Number(op[2]) * 4) / 4; if (!(h >= 0 && h <= 12)) return false; x.hv = h; x.val = { by: by || 'Administration', ts: Date.now() }; return true; }
+  if (k === 'pointeAdd') { if (ens) return false; const x = op[1] || {}, e = (D.ens || []).find(y => y.id === x.eid), h = Math.round(Number(x.h) * 4) / 4, dt = String(x.date || '');
+    if (!e || x.id == null || !(h > 0 && h <= 12) || !/^\d{4}-\d{2}-\d{2}$/.test(dt) || (D.pointe || []).some(y => y.id === x.id)) return false;
+    D.pointe = D.pointe || []; D.pointe.unshift({ id: x.id, eid: e.id, ename: e.name, salle: String(x.salle || '').trim().slice(0, 40) || '—', date: dt, man: 1, h, hv: h, val: { by: by || 'Administration', ts: Date.now() } }); D.pointe = D.pointe.slice(0, 3000); return true; }
+  // Rapport du lundi mis en file d'attente pour le promoteur (envoi réel quand un fournisseur SMS / WhatsApp est branché).
+  if (k === 'rapport') { if (ens) return false; const tel = String(op[1] || '').replace(/[^0-9+]/g, ''), tx = String(op[2] || '').trim(); if (tel.length < 8 || !tx || tx.length > 3000) return false;
+    D.pilot = Object.assign({}, D.pilot, { last: Date.now(), lastBy: by || 'Administration' }); return true; }
   // Paiements déclarés par un étudiant ou un parent : la comptabilité les valide (devient un paiement) ou les rejette.
   if (k === 'declOk' || k === 'declKo') { if (ens) return false; const x = (D.decl || []).find(y => y.id === op[1] && y.st === 'wait'); if (!x) return false;
     x.st = k === 'declOk' ? 'ok' : 'ko'; x.done = { by: by || 'Administration', ts: Date.now() };
@@ -152,7 +166,8 @@ function ecoDecl(D, ins, x, who, now) { const amt = Math.round(Number(x && x.amt
   D.decl.unshift({ id: now, iid: String(ins.id), amt, date, mode, ref, who: String(who || '').slice(0, 80), ts: now, st: 'wait' }); D.decl = D.decl.slice(0, 500); return true; }
 // Alertes SMS / WhatsApp préparées après une opération (envoyées seulement quand un fournisseur est branché).
 // Renvoie [{ tel, txt }] selon les réglages D.alert = { on, notes, abs, dev }.
-function ecoAlerts(D, op, schoolName, nameOf) { const A = D.alert || {}; if (!A.on || !Array.isArray(op)) return []; const k = op[0], out = [], sn0 = String(schoolName || '').trim(), sn = sn0.length > 32 ? sn0.slice(0, 30).replace(/\s+\S*$/, '') + '…' : sn0;
+function ecoAlerts(D, op, schoolName, nameOf) { if (Array.isArray(op) && op[0] === 'rapport') { const tel = String(op[1] || '').replace(/[^0-9+]/g, ''); return tel.length >= 8 ? [{ tel, txt: String(op[2] || '').slice(0, 3000) }] : []; }
+  const A = D.alert || {}; if (!A.on || !Array.isArray(op)) return []; const k = op[0], out = [], sn0 = String(schoolName || '').trim(), sn = sn0.length > 32 ? sn0.slice(0, 30).replace(/\s+\S*$/, '') + '…' : sn0;
   const parsOf = iid => (D.par || []).filter(p => !p.off && p.tel && (p.kids || []).some(z => String(z) === String(iid)));
   const stu = iid => (D.ins || []).find(x => String(x.id) === String(iid)), subj = (cls, sid) => nameOf ? nameOf(cls, sid) : ((((D.mat || {})[cls]) || []).find(m => m[0] === sid) || [0, sid])[1];
   const add = (tel, txt) => { tel = String(tel || '').replace(/[^0-9+]/g, ''); if (tel.length >= 8 && !out.some(x => x.tel === tel && x.txt === txt)) out.push({ tel, txt: (sn ? sn + ' : ' : '') + txt }); };
@@ -160,3 +175,60 @@ function ecoAlerts(D, op, schoolName, nameOf) { const A = D.alert || {}; if (!A.
   if (k === 'pres' && op[5] === 'A' && A.abs) { const x = stu(op[4]); if (x) parsOf(op[4]).forEach(q => add(q.tel, 'absence signalée pour ' + x.insName + ' en ' + subj(op[1], op[3]) + ' le ' + String(op[2]).split('-').reverse().join('/') + '.')); }
   if (k === 'dev' && A.dev) { const p = String(op[1]).split('#'), d = op[2] || {}; ecoPop(D, p[0], p[1]).forEach(iid => { const x = stu(iid); if (x && x.tel) add(x.tel, 'nouveau devoir en ' + subj(p[0], p[1]) + ' : ' + String(d.title || '').slice(0, 50) + ', à rendre avant le ' + String(d.due || '').replace('T', ' ').split(' ')[0].split('-').reverse().join('/') + '.'); }); }
   return out.slice(0, 400); }
+// Date du jour au Cameroun (UTC+1), AAAA-MM-JJ.
+function ecoDay(now) { return new Date((now || Date.now()) + 3600e3).toISOString().slice(0, 10); }
+// Heures et vacations d'un mois (AAAA-MM) par enseignant : heures validées, à valider, pointages ouverts (départ non pointé), montant = heures validées × taux horaire.
+function ecoVac(D, ym) { const out = (D.ens || []).filter(e => !e.off).map(e => ({ eid: e.id, name: e.name, vac: !!e.vac, taux: Math.max(0, Math.round(Number(e.taux) || 0)), hv: 0, hw: 0, open: 0, n: 0, amt: 0 }));
+  (D.pointe || []).forEach(x => { if (x.del || String(x.date).slice(0, 7) !== ym) return; const r = out.find(y => y.eid === x.eid); if (!r) return; r.n++;
+    if (x.val) r.hv += Number(x.hv) || 0; else if (x.out) r.hw += Number(x.h) || 0; else r.open++; });
+  out.forEach(r => { r.hv = Math.round(r.hv * 100) / 100; r.hw = Math.round(r.hw * 100) / 100; r.amt = Math.round(r.hv * r.taux); }); return out; }
+// Pilotage de l'établissement à une date : argent (encaissé, reste dû, retards, rentrées prévues), étudiants à relancer, filières, absences, décrochage, vacations.
+// opt = { clsName(cls), filName(fk, cls), matsOf(cls) }.
+function ecoPilot(D, today, opt) { opt = opt || {}; const cn = opt.clsName || (c => String(c).replace('|', ' · ')), fn = opt.filName || (fk => fk), matsOf = opt.matsOf || (c => ((D.mat || {})[c]) || []), R = ecoRegle(D);
+  const T0 = Date.parse(today + 'T12:00:00Z'), ago = d => Math.round((T0 - Date.parse(String(d).slice(0, 10) + 'T12:00:00Z')) / 864e5), plus = k => new Date(T0 + k * 864e5).toISOString().slice(0, 10);
+  const ins = (D.ins || []).filter(x => x.st === 'ok'), PAY = (D.frais || {}).pay || {}, G = {}, telOf = x => { const p = (D.par || []).find(q => !q.off && q.tel && (q.kids || []).some(z => String(z) === String(x.id))); return p ? p.tel : x.tel || ''; };
+  const P = { today, from: plus(-6), n: ins.length, wait: (D.ins || []).filter(x => x.st === 'wait').length, got7: 0, gotAll: 0, rest: 0, lateAmt: 0, lateN: 0, dueNow: 0, paidDue: 0, tres30: 0, late: [], relance: [], fil: [], abs7: 0, ret7: 0, decro: [], weak: [], decl: (D.decl || []).filter(x => x.st === 'wait').length, notesMiss: 0, mats: 0, vac: [], vacDue: 0, vacW: 0, vacOpen: 0, feesOn: false };
+  const st = {}; ins.forEach(x => { st[String(x.id)] = x; });
+  ins.forEach(x => { const f = ecoFees(D, x, today), fk = String(x.cls).split('|')[0], g = G[fk] = G[fk] || { k: fk, name: fn(fk, x.cls), n: 0, due: 0, paid: 0, late: 0, A: 0, moyS: 0, moyN: 0, fail: 0 }; g.n++;
+    (PAY[String(x.id)] || []).forEach(p => { if (p.del) return; P.gotAll += p.amt; const a = ago(p.date); if (a >= 0 && a < 7) P.got7 += p.amt; });
+    if (!f.on) return; P.feesOn = true; const dueNow = f.tr.filter(t => t.due <= today).reduce((a, t) => a + t.amt, 0); P.dueNow += dueNow; P.paidDue += Math.min(f.paid, dueNow); g.due += dueNow; g.paid += Math.min(f.paid, dueNow); P.rest += f.rest;
+    let cum = 0; f.tr.forEach(t => { const cov = Math.max(0, Math.min(t.amt, f.paid - cum)); cum += t.amt; if (t.due > today && t.due <= plus(30)) P.tres30 += t.amt - cov; });
+    if (f.late) { P.lateN++; P.lateAmt += f.lateAmt; g.late++; const t1 = f.tr.find(t => t.st === 'late'), days = t1 ? ago(t1.due) : 0; P.late.push({ iid: x.id, name: x.insName, cls: x.cls, clsName: cn(x.cls), amt: f.lateAmt, days, tel: telOf(x) }); } });
+  P.late.sort((a, b) => b.days > 60 && a.days <= 60 ? 1 : a.days > 60 && b.days <= 60 ? -1 : b.amt - a.amt || b.days - a.days); P.relance = P.late.filter(r => r.days > 60).slice(0, 10);
+  const A30 = {}; Object.keys(D.pres || {}).forEach(k => { const p = k.split('#'), a = ago(p[1]); if (!(a >= 0 && a < 30)) return; const E = D.pres[k] || {};
+    Object.keys(E).forEach(i => { if (i === '_' || !st[i]) return; if (E[i] === 'A') { A30[i] = (A30[i] || 0) + 1; if (a < 7) { P.abs7++; const g = G[String(st[i].cls).split('|')[0]]; if (g) g.A++; } } else if (E[i] === 'R' && a < 7) P.ret7++; }); });
+  P.decro = Object.keys(A30).filter(i => A30[i] >= 3).map(i => ({ iid: st[i].id, name: st[i].insName, cls: st[i].cls, clsName: cn(st[i].cls), n: A30[i], tel: telOf(st[i]) })).sort((a, b) => b.n - a.n);
+  [...new Set(ins.map(x => x.cls))].forEach(c => { const mats = matsOf(c) || [], cache = {}, g = G[String(c).split('|')[0]];
+    mats.forEach(m => { P.mats++; const S = ecoSubj(D, c, m[0], cache); if (!Object.keys(S.moy).some(i => S.moy[i] != null)) P.notesMiss++; });
+    ins.filter(x => x.cls === c).forEach(x => { let s = 0, w = 0; mats.forEach(m => { const v = ecoSubj(D, c, m[0], cache).moy[String(x.id)]; if (v != null) { s += v * (m[2] || 1); w += (m[2] || 1); } });
+      if (!w) return; const moy = Math.round(s / w * 100) / 100; g.moyS += moy; g.moyN++; if (moy < R.seuil) g.fail++; if (moy < 8) P.weak.push({ iid: x.id, name: x.insName, clsName: cn(c), moy }); }); });
+  P.weak.sort((a, b) => a.moy - b.moy);
+  P.fil = Object.values(G).map(g => ({ k: g.k, name: g.name, n: g.n, taux: g.due ? Math.round(g.paid / g.due * 100) : null, moy: g.moyN ? Math.round(g.moyS / g.moyN * 100) / 100 : null, fail: g.fail, moyN: g.moyN, late: g.late, A: g.A }));
+  const bad = P.fil.filter(g => (g.taux != null && g.taux < 80) || (g.moy != null && g.moy < R.seuil)).sort((a, b) => ((a.taux == null ? 100 : a.taux) + (a.moy == null ? 20 : a.moy) * 5) - ((b.taux == null ? 100 : b.taux) + (b.moy == null ? 20 : b.moy) * 5));
+  P.worst = bad[0] || null; P.taux = P.dueNow ? Math.round(P.paidDue / P.dueNow * 100) : null; P.seuil = R.seuil;
+  P.vac = ecoVac(D, today.slice(0, 7)); P.vac.forEach(v => { P.vacDue += v.amt; P.vacW += v.hw; P.vacOpen += v.open; });
+  return P; }
+// Montant lisible : 1 250 000 FCFA.
+function ecoFcfa(n) { return String(Math.round(Number(n) || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' FCFA'; }
+// Texte du rapport du lundi (WhatsApp : *gras* et pictogrammes ; plain = SMS sans pictogrammes).
+function ecoLundiTxt(P, schoolName, o) { o = o || {}; const EN = o.lang === 'EN', pl = !!o.plain, ic = x => pl ? '' : x + ' ', b = x => pl ? x : '*' + x + '*', m = ecoFcfa, d = s => String(s).split('-').reverse().join('/'), L = [];
+  const n1 = x => String(x).replace('.', EN ? '.' : ',');
+  L.push(b((EN ? 'Monday report' : 'Rapport du lundi') + ' — ' + schoolName)); L.push((EN ? 'Week from ' : 'Semaine du ') + d(P.from) + (EN ? ' to ' : ' au ') + d(P.today)); L.push('');
+  L.push(ic('💰') + b(EN ? 'Money' : 'Argent'));
+  L.push('• ' + (EN ? 'Collected this week: ' : 'Encaissé cette semaine : ') + m(P.got7)); L.push('• ' + (EN ? 'Collected since the start of the year: ' : 'Encaissé depuis la rentrée : ') + m(P.gotAll));
+  if (P.feesOn) L.push('• ' + (EN ? 'Still due (whole year): ' : 'Reste dû (toute l’année) : ') + m(P.rest) + (P.lateN ? (EN ? ', of which ' + m(P.lateAmt) + ' overdue (' + P.lateN + ' students)' : ', dont ' + m(P.lateAmt) + ' déjà en retard (' + P.lateN + ' étudiant' + (P.lateN > 1 ? 's' : '') + ')') : (EN ? ', nothing overdue' : ', aucun retard')));
+  else L.push('• ' + (EN ? 'Fees are not set up yet in the app.' : 'Les frais de scolarité ne sont pas encore saisis dans l’application.'));
+  if (P.decl) L.push('• ' + (EN ? P.decl + ' Mobile Money payment(s) declared, to check by accounts.' : P.decl + ' paiement(s) Mobile Money déclaré(s), à vérifier par la comptabilité.'));
+  L.push(''); L.push(ic('📞') + b(EN ? 'To call (unpaid for more than 60 days)' : 'À relancer (impayés de plus de 60 jours)'));
+  if (!P.relance.length) L.push('• ' + (EN ? 'Nobody: no fee unpaid for more than 60 days.' : 'Personne : aucun impayé de plus de 60 jours.'));
+  P.relance.forEach((r, i) => L.push((i + 1) + '. ' + r.name + ' (' + r.clsName + ') : ' + m(r.amt) + ', ' + r.days + (EN ? ' days' : ' jours') + (r.tel ? ' — ' + r.tel : '')));
+  L.push(''); L.push(ic('⚠️') + b(EN ? 'Programme to watch' : 'Filière qui va mal'));
+  if (!P.worst) L.push('• ' + (EN ? 'None: every programme is above 80 % of fees due and the pass mark.' : 'Aucune : toutes les filières sont au-dessus de 80 % des frais échus et de la moyenne.'));
+  else { const w = P.worst, bits = []; if (w.taux != null) bits.push(EN ? w.taux + ' % of fees due collected' : w.taux + ' % des frais échus encaissés'); if (w.moy != null) bits.push((EN ? 'average ' : 'moyenne ') + n1(w.moy) + '/20' + (w.fail ? (EN ? ', ' + w.fail + ' below the pass mark' : ', ' + w.fail + ' sous la moyenne') : '')); L.push('• ' + w.name + ' : ' + bits.join(', ') + '.'); }
+  L.push(''); L.push(ic('🎓') + b(EN ? 'Attendance' : 'Absences'));
+  L.push('• ' + (EN ? P.abs7 + ' unexcused absence(s) and ' + P.ret7 + ' late arrival(s) this week.' : P.abs7 + ' absence(s) non justifiée(s) et ' + P.ret7 + ' retard(s) cette semaine.'));
+  if (P.decro.length) L.push('• ' + (EN ? P.decro.length + ' student(s) dropping out (3+ absences in 30 days): ' : P.decro.length + ' étudiant(s) en décrochage (3 absences ou plus en 30 jours) : ') + P.decro.slice(0, 5).map(x => x.name).join(', ') + '.');
+  L.push(''); L.push(ic('📅') + b(EN ? 'Expected cash (next 30 days)' : 'Trésorerie prévue (30 prochains jours)'));
+  L.push('• ' + (EN ? 'Expected fee income: ' : 'Rentrées attendues (tranches à échéance) : ') + m(P.tres30));
+  L.push('• ' + (EN ? 'Part-time teaching to pay this month: ' : 'Vacations du mois à payer : ') + m(P.vacDue) + (P.vacW ? (EN ? ' (+ ' + n1(P.vacW) + ' h to validate)' : ' (+ ' + n1(P.vacW) + ' h à valider)') : ''));
+  L.push(''); L.push(EN ? 'Sent by Campus MLF' : 'Envoyé par Campus MLF'); return L.join('\n'); }
