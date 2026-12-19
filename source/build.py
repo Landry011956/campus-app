@@ -31,7 +31,7 @@ SPDF='/tmp/sujets-pdf'
 shutil.rmtree(SPDF,ignore_errors=True); os.makedirs(SPDF)
 SUJ=[]
 assert 'const SUJETS = [];' in logic
-shutil.copy('/tmp/mj/node_modules/preact/dist/preact.min.umd.js', OUT+'/preact.min.js'); shutil.copy(os.path.dirname(os.path.abspath(__file__))+'/qr.js', OUT+'/qr.js')
+shutil.copy('/tmp/mj/node_modules/preact/dist/preact.min.umd.js', OUT+'/preact.min.js'); shutil.copy(os.path.dirname(os.path.abspath(__file__))+'/qr.js', OUT+'/qr.js'); shutil.copy(os.path.dirname(os.path.abspath(__file__))+'/logo.svg', OUT+'/logo.svg')
 KX='/tmp/mj/node_modules/katex/dist'
 os.makedirs(OUT+'/katex/fonts')
 for f in ['katex.min.css','katex.min.js','contrib/auto-render.min.js']: shutil.copy(KX+'/'+f, OUT+'/katex/'+os.path.basename(f))
@@ -111,6 +111,7 @@ index=f"""<!doctype html>
 <meta name="description" content="Cours, TD et anciens sujets corrigés pour les étudiants camerounais. Version test.">
 <meta name="theme-color" content="#0F6B4F">
 <link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="./logo.svg">
 <link rel="icon" href="./icon-192.png">
 <link rel="apple-touch-icon" href="./icon-192.png">
 {helmet_clean}
@@ -160,7 +161,7 @@ if KT:
     aj=open(OUT+'/app.js',encoding='utf-8').read()
     assert 'const SUJETS = [];' in aj
     open(OUT+'/app.js','w',encoding='utf-8').write(aj.replace('const SUJETS = [];','const SUJETS = '+json.dumps(SUJ,ensure_ascii=False)+';',1))
-files=['./','./index.html','./config.js','./katex/katex.min.css','./katex/katex.min.js','./katex/auto-render.min.js','./preact.min.js','./qr.js','./runtime.js','./app.js','./boot.js','./manifest.webmanifest','./icon-192.png','./icon-512.png']+['./img/%s.svg'%n for n in BLOBS.values()]
+files=['./','./index.html','./config.js','./katex/katex.min.css','./katex/katex.min.js','./katex/auto-render.min.js','./preact.min.js','./qr.js','./runtime.js','./app.js','./boot.js','./manifest.webmanifest','./icon-192.png','./icon-512.png','./logo.svg']+['./img/%s.svg'%n for n in BLOBS.values()]
 import hashlib
 _h=hashlib.sha1(b''.join(open(OUT+'/'+f,'rb').read() for f in ['index.html','app.js','runtime.js','boot.js','config.js']+['sujets/'+k+'.md' for k in KT] if os.path.exists(OUT+'/'+f))).hexdigest()[:10]
 sw="""const C='campus-'+%s;const F=%s;
@@ -173,10 +174,11 @@ man={"name":"Campus MLF (version test)","short_name":"Campus MLF","start_url":".
 open(OUT+'/manifest.webmanifest','w').write(json.dumps(man,ensure_ascii=False))
 from PIL import Image, ImageDraw, ImageFont
 for sz in (192,512):
+    _src=os.path.dirname(os.path.abspath(__file__))+'/icon-%d.png'%sz
+    if os.path.exists(_src): shutil.copy(_src, OUT+'/icon-%d.png'%sz); continue
     im=Image.new('RGB',(sz,sz),'#0F6B4F'); d=ImageDraw.Draw(im)
     f=ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf', int(sz*0.55))
     bb=d.textbbox((0,0),'C',font=f); w=bb[2]-bb[0]; hh=bb[3]-bb[1]
     d.text(((sz-w)/2-bb[0],(sz-hh)/2-bb[1]),'C',font=f,fill='#F2B705')
-    d.ellipse((sz*0.66,sz*0.18,sz*0.80,sz*0.32),fill='#FFFFFF')
     im.save(OUT+'/icon-%d.png'%sz)
 print('built', os.listdir(OUT))

@@ -8,6 +8,7 @@
 <meta name="description" content="Cours, TD et anciens sujets corrigés pour les étudiants camerounais. Version test.">
 <meta name="theme-color" content="#0F6B4F">
 <link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="./logo.svg">
 <link rel="icon" href="./icon-192.png">
 <link rel="apple-touch-icon" href="./icon-192.png">
 
@@ -36,7 +37,7 @@ a{color:#0F6B4F}a:hover{color:#0B5A41}
 <div class="app-root" style="position: relative; width: 100%; max-width: 520px; margin: 0 auto; height: 100vh; height: 100dvh; box-sizing: border-box; display: flex; flex-direction: column; background: #F6F7F4; font-family: Inter, system-ui, sans-serif; color: #16201B; overflow: hidden">
 
 <header class="no-print app-header" style="display: flex; align-items: center; justify-content: space-between; padding: 16px 20px; background: {{ hdrBg }}; color: #FFFFFF">
-<sc-if value="{{ hdrHome }}" hint-placeholder-val="{{ true }}"><div style="font-family: 'Space Grotesk', sans-serif; font-size: 22px; font-weight: 700; letter-spacing: -0.3px">Campus MLF</div></sc-if>
+<sc-if value="{{ hdrHome }}" hint-placeholder-val="{{ true }}"><div style="display: flex; align-items: center; gap: 8px; font-family: 'Space Grotesk', sans-serif; font-size: 22px; font-weight: 700; letter-spacing: -0.3px"><img src="./logo.svg" alt="" width="30" height="30" style="flex: none; display: block">Campus MLF</div></sc-if>
 <sc-if value="{{ hdrSub }}" hint-placeholder-val="{{ false }}"><div style="display: flex; align-items: center; gap: 6px; min-width: 0; flex: 1"><button onClick="{{ hdrBack }}" aria-label="{{ t.back }}" style="flex: none; min-height: 44px; min-width: 44px; margin-left: -10px; border: none; background: transparent; color: #FFFFFF; font-size: 26px; line-height: 1">‹</button><div style="font-family: 'Space Grotesk', sans-serif; font-size: 18px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ hdrTitle }}</div></div></sc-if>
 <button onClick="{{ toggleLang }}" aria-label="Changer de langue" style="min-height: 44px; min-width: 64px; border: 1px solid rgba(255,255,255,0.6); border-radius: 22px; background: transparent; color: #FFFFFF; font-size: 13px; font-weight: 600">{{ langLabel }}</button>
 </header>
