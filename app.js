@@ -1151,7 +1151,7 @@ class Component extends DCLogic {
     const R = school && st.ecoStuSchool === school.id ? this.stuReport() : null;
     if (school && !R) { o.annList = []; o.annEmpty = false; o.annNeedLogin = true; } else o.annNeedLogin = false;
     Object.assign(o, { rubCont: true, rubDev: false, rubQcm: false, rubForum: false, myDevs: [], myQcms: [], mfoPosts: [], workErrOn: false, ddStuRub: v.mkDdX('stuRub', '', []) });
-    o.isCrsScr = st.screen === 'cours'; o.goCrs = () => this.setState({ screen: 'cours', openDd: null }); o.crsNeedLogin = !R; o.crsStuOn = !!R;
+    o.isCrsScr = st.screen === 'cours'; o.goCrs = () => this.setState({ screen: 'cours', openDd: null }); o.crsNeedLogin = !R; o.crsStuOn = !!R; o.crsDocsOn = !!R && !!(v.ecoStuDocs || []).length;
     if (R && st.screen === 'cours') { const D = this.ecoData(school.id), mats = ecoMatsOf(D, R.cls), C = D.crs || {}, withC = mats.filter(m => ((C[R.cls + '#' + m[0]] || {}).secs || []).length);
       const sid = mats.some(m => m[0] === st.crsSid) ? st.crsSid : ((withC[0] || mats[0] || [''])[0]), secs = ((C[R.cls + '#' + sid] || {}).secs) || [];
       o.ddStuSid = v.mkDdX('stuSid', (mats.find(m => m[0] === sid) || ['', '—'])[1], mats.map(m => [m[1] + (((C[R.cls + '#' + m[0]] || {}).secs || []).length ? '' : ' · ' + t.crsNothing), m[0] === sid, { crsSid: m[0] }]));
