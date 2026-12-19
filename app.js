@@ -608,8 +608,8 @@ class Component extends DCLogic {
     const out = { isEcole: st.screen === 'ecole', isSchool: !!school, goEcole: () => this.setState({ screen: 'ecole', openDd: null, ecoErr: '', ecoFormErr: '' }) };
     if (school) {
       if (API && !(st.ecoRemote || {})[school.id] && this._ecoFor !== school.id) { this._ecoFor = school.id; setTimeout(() => fetch(API + '/ecole?s=' + encodeURIComponent(school.id), { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(d => { if (d && d.pub) this.setState(s => this._ecoLoaded === school.id ? null : ({ ecoRemote: Object.assign({}, s.ecoRemote, { [school.id]: Object.assign(ECO_EMPTY(), d.pub) }) })); }).catch(() => {}), 0); }
-      const D = this.ecoData(school.id), an = D.ann.filter(a => a.cls === '*' || a.cls === cls).sort((a, b) => b.ts - a.ts).slice(0, 3), dc = D.docs.filter(d => d.cls === cls);
-      Object.assign(out, { ecoStuAnn: an.map(a => ({ when: when(a.ts), atext: annTx(a) })), ecoStuAnnEmpty: !an.length, ecoStuDocs: dc.map(d => ({ dtitle: docTx(d), url: d.url, hasUrl: !!d.url, kindLabel: KIND[d.kind], chipStyle: chip(d.kind) })), ecoStuDocsEmpty: !dc.length,
+      const D = this.ecoData(school.id), anAll = D.ann.filter(a => a.cls === '*' || a.cls === cls), an = anAll.slice().sort((a, b) => b.ts - a.ts).slice(0, 3), dc = D.docs.filter(d => d.cls === cls);
+      Object.assign(out, { ecoStuAnn: an.map(a => ({ when: when(a.ts), atext: annTx(a) })), ecoStuAnnEmpty: !an.length, ecoAnnBtn: t.annTab + (anAll.length ? ' (' + anAll.length + ')' : ''), ecoStuDocs: dc.map(d => ({ dtitle: docTx(d), url: d.url, hasUrl: !!d.url, kindLabel: KIND[d.kind], chipStyle: chip(d.kind) })), ecoStuDocsEmpty: !dc.length,
         ecoProtected: !!school.demo || !!(D.gar && D.gar.on), hasEcoPrev: !!st.ecoPrev, ecoBackProfile: () => this.setState({ pid: st.ecoPrev[0], level: st.ecoPrev[1], ecoPrev: null, screen: st.ecoAuth ? 'ecole' : 'home', openDd: null }), ecoBackLabel: st.ecoAuth ? t.ecoBackSpace : t.ecoBackProfile });
     }
     if (out.isEcole && st.ecoLive && st.ecoCode && this._ecoLoaded !== st.ecoAuth && !this._ecoLoading) { this._ecoLoading = true; setTimeout(() => this.ecoFetch(st.ecoCode, true), 0); }
@@ -1182,7 +1182,7 @@ class Component extends DCLogic {
     return o; }
   ecoPost(v) { if (!v.isSchool) return v; const st = this.state, t = T[st.lang], EN = st.lang === 'EN';
     const u = UNIS.find(x => x.school && st.pid.indexOf(x.id + '-') === 0); if (!u) return v; const cls = st.pid + '|' + st.level;
-    const L = this.ecoData(u.id).ann.filter(a => a.cls === '*' || a.cls === cls).sort((a, b) => b.ts - a.ts).slice(0, 10);
+    const L = this.ecoData(u.id).ann.filter(a => a.cls === '*' || a.cls === cls).sort((a, b) => b.ts - a.ts).slice(0, 50);
     return Object.assign(v, { annList: L.map(a => ({ when: new Date(a.ts).toLocaleString(t.locale, { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }), text: EN && a.atextEn ? a.atextEn : a.atext, by: a.by || '', hasBy: !!a.by, canDel: false, del: () => {} })),
       annEmpty: !L.length, showDelegLink: false, delegOpen: false, isDelegate: false, delegOther: false, t: Object.assign({}, v.t, { annNote: t.ecoAnnNote }) }); }
   renderVals() {
