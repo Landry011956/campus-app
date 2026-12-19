@@ -1181,7 +1181,7 @@ class Component extends DCLogic {
         else if (API && this._relVFor !== vk) { this._relVFor = vk; setTimeout(() => postJson('/ecole/releve', fromE ? { code: st.ecoCode, ins: st.relSrc.ins, sem: st.relSem || 0 } : fromP ? { code: st.ecoParCode, ins: st.relSrc.ins, sem: st.relSem || 0 } : { code: st.ecoStuCode, sem: st.relSem || 0 }).then(r => { if (r.ok && r.d.vcode) this.setState(s2 => ({ relV: Object.assign({}, s2.relV, { [vk]: r.d.vcode }) })); }).catch(() => {}), 0); }
         Object.assign(o, this.relVals(st, t, RR)); } else o.isRelScr = false; }
     return o; }
-  ecoPost(v) { Object.assign(v, { formTileOn: true, edtAnnOn: true, planAiOn: true }); if (!v.isSchool) return v; const st = this.state, t = T[st.lang], EN = st.lang === 'EN';
+  ecoPost(v) { Object.assign(v, { formTileOn: true, edtAnnOn: true, planAiOn: true, homeDupOn: true, navAnnLabel: v.t.annTab, navDlLabel: v.t.navDl + ' (' + v.dlCount + ')' }); if (!v.isSchool) return v; const st = this.state, t = T[st.lang], EN = st.lang === 'EN';
     this.ecoPrivPost(v, st, t, EN);
     const u = UNIS.find(x => x.school && st.pid.indexOf(x.id + '-') === 0); if (!u) return v; const cls = st.pid + '|' + st.level;
     const L = this.ecoData(u.id).ann.filter(a => a.cls === '*' || a.cls === cls).sort((a, b) => b.ts - a.ts).slice(0, 50);
@@ -1189,7 +1189,7 @@ class Component extends DCLogic {
       annEmpty: !L.length, showDelegLink: false, delegOpen: false, isDelegate: false, delegOther: false, t: Object.assign({}, v.t, { annNote: t.ecoAnnNote }) }); }
   // ---- Côté privé : masquer ce qui ne concerne que les universités d'État (formation, sujets hors ligne, exemples publics) ----
   ecoPrivPost(v, st, t, EN) {
-    v.formTileOn = false; v.edtAnnOn = false; v.planAiOn = false;
+    v.formTileOn = false; v.edtAnnOn = false; v.planAiOn = false; v.homeDupOn = false; v.navDlLabel = v.t.navDl;
     v.downloads = []; v.dlCount = 0; v.noDownloads = true;
     const O = (ORIENT.find(o => o[0] === st.orSec) || ORIENT[0]);
     if (!FORM[st.pid] && v.ddOrient) { v.orIsJobs = false; v.orItems = O[3].map(x => ({ title: EN ? x[1] : x[0], text: EN ? x[3] : x[2], url: x[4], hasUrl: !!x[4], site: x[5] }));
@@ -1198,7 +1198,7 @@ class Component extends DCLogic {
       : { testBanner: 'Version test : l\u2019établissement et ses données sont des exemples. Dis-nous ce que tu en penses.', libIntro: 'Des livres gratuits et légaux à lire en ligne, et les ouvrages de référence à emprunter à la bibliothèque de ton établissement.', dlHint: 'Les fichiers de tes cours s\u2019ouvrent depuis « Mes cours ».', empty: 'Rien n\u2019est encore enregistré pour une lecture hors ligne.' });
     return v; }
   renderVals() {
-    const vals0 = this.ecoPost(this.renderValsRaw()), vals = Object.assign(vals0, this.stuVals(this.state, T[this.state.lang], vals0), this.offVals(this.state, T[this.state.lang])); this.plPost(vals);
+    const vals0 = this.ecoPost(this.renderValsRaw()), vals = Object.assign(vals0, this.stuVals(this.state, T[this.state.lang], vals0), this.offVals(this.state, T[this.state.lang])); this.plPost(vals); if (vals.isSchool && vals.ecoAnnBtn) vals.navAnnLabel = vals.ecoAnnBtn;
     return this.state.lang === 'EN' ? trAll(vals, '', 0) : vals;
   }
   // ---- Navigation : chaque écran et chaque rubrique de l'espace établissement a son entrée dans l'historique (bouton retour du téléphone) ----
